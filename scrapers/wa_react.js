@@ -45,7 +45,7 @@ async function react(p, env) {
 }
 
 export default [
-  { path: '/api/scraper/wa/react', category: 'Social', name: 'WhatsApp Channel React', cost: 5, noProbe: true, isNew: true, desc: 'Send reactions (1-6000) with up to 5 emojis to a WhatsApp Channel post', params: [
+  { path: '/api/scraper/wa/react', category: 'Utility', name: 'WhatsApp Channel React', cost: 10, noProbe: true, isNew: true, desc: 'Send reactions (1-6000) with up to 5 emojis to a WhatsApp Channel post', params: [
     param('url', 'https://whatsapp.com/channel/0029Vb7ASEwIt5rzuM2kW63Y/1268', 'Channel POST link (whatsapp.com/channel/<id>/<post>)'),
     param('emoji', '👍,❤️,🔥', 'Emoji or comma separated emojis (max 5)'),
     param('count', '100', 'Number of reactions, 1-6000')
