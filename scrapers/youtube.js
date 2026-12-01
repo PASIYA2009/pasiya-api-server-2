@@ -3,7 +3,7 @@ import { HttpError, fetchT, cached, clamp, param } from '../system/util.js';
 import { UA, safeUrl, page } from './_web.js';
 
 const HOSTS = ['youtube.com', 'youtu.be'];
-function jsonAfter(html, marker) { // JSON object that follows `marker =` in an inline script
+export function jsonAfter(html, marker) { // JSON object that follows `marker =` in an inline script
   const i = html.indexOf(marker); if (i < 0) return null;
   const s = html.indexOf('{', i); let depth = 0, str = false, esc = false;
   for (let k = s; k < html.length; k++) {

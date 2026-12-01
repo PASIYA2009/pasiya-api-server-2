@@ -3,7 +3,8 @@
 // Best effort: sites change, and YouTube may refuse Vercel's datacenter IPs. For maximum reliability, host the separate
 // yt-dlp service (pasiya-scraper-api) and set SCRAPER_URL + SCRAPER_SHARED_SECRET: when set, it answers these instead.
 import { HttpError, fetchT, cached, param } from '../system/util.js';
-import { UA, safeUrl, ogDetails } from './_web.js';
+import { UA, safeUrl, ogDetails, page } from './_web.js';
+import { jsonAfter } from './youtube.js';
 
 const truthy = (v) => v === true || v === 'true' || v === '1' || v === 1;
 export const guard = (p) => { if (!truthy(p.rightsConfirmed)) throw new HttpError(400, 'Set rightsConfirmed=true only if you own the media or have permission to download it.'); return p.type === 'audio' ? 'audio' : 'video'; };
@@ -47,6 +48,14 @@ const YT_CLIENTS = [
   { id: '3', ver: '19.09.37', ua: 'com.google.android.youtube/19.09.37 (Linux; U; Android 11) gzip', ctx: { clientName: 'ANDROID', clientVersion: '19.09.37', androidSdkVersion: 30, hl: 'en', gl: 'US' } }
 ];
 const hasLinks = (d) => [...(d.streamingData?.formats || []), ...(d.streamingData?.adaptiveFormats || [])].some((f) => f.url);
+// Extra source: the public watch page embeds the same player data (ytInitialPlayerResponse). Only plain `url` formats are used;
+// signatureCipher formats are skipped because they need YouTube's player-JS decipher step and the bare url 403s without it.
+// Never used after a 403 / 429 / login / age restriction (those errors are thrown before we get here).
+async function ytWatchPage(id) {
+  const html = await page('https://www.youtube.com/watch?v=' + id + '&hl=en&bpctr=9999999999&has_verified=1');
+  const d = jsonAfter(html, 'ytInitialPlayerResponse');
+  return d?.playabilityStatus?.status === 'OK' && hasLinks(d) ? d : null;
+}
 export const ytPlayer = (id) => cached('dl:yt:' + id, 600, async () => {
   let blocked = null;
   for (const c of YT_CLIENTS) {
@@ -81,6 +90,7 @@ export const ytPlayer = (id) => cached('dl:yt:' + id, 600, async () => {
       blocked = blocked || d;
     } catch (e) { if (e?.code === 'YOUTUBE_ACCESS_RESTRICTED') throw e; /* next client on transient failure */ }
   }
+  try { const w = await ytWatchPage(id); if (w) return w; } catch { /* page not readable: use the backups */ }
   if (blocked) return blocked;
   throw new HttpError(502, 'YouTube is not answering right now.');
 });
