@@ -8,6 +8,8 @@ import { jsonAfter } from './youtube.js';
 
 const truthy = (v) => v === true || v === 'true' || v === '1' || v === 1;
 export const guard = (p) => { if (!truthy(p.rightsConfirmed)) throw new HttpError(400, 'Set rightsConfirmed=true only if you own the media or have permission to download it.'); return p.type === 'audio' ? 'audio' : 'video'; };
+// YouTube endpoints need no rightsConfirmed flag (same as the plain scraper): only type=audio / video is read.
+export const ytGuard = (p) => (p.type === 'audio' ? 'audio' : 'video');
 const safeName = (s) => String(s || 'media').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '_').replace(/\s+/g, ' ').trim().slice(0, 80) || 'media';
 export const out = (platform, title, type, ext, url) => ({ platform, download: { title: title || null, filename: `${safeName(title)}.${ext}`, type, ext, filesize: null, url, expiresInSec: null } });
 
@@ -156,7 +158,7 @@ export async function ytFallback(env, id, type) {
   throw new HttpError(503, 'YouTube blocked this server and no backup worked' + (errs.length ? ' (' + errs.join('; ') + ')' : '') + '. Set COBALT_API_URL or SCRAPER_URL, or add APIFY_TOKEN (Apify downloader backup).');
 }
 export async function youtube(p, env = {}) {
-  const type = guard(p), id = ytId(p.url);
+  const type = ytGuard(p), id = ytId(p.url);
   const fallback = async () => { const f = await ytFallback(env, id, type); const o = out('youtube', f.title, type, f.ext, f.url); o.download.filesize = f.filesize || null; return o; };
   let d;
   try { d = await ytPlayer(id); } catch (e) {
@@ -180,7 +182,7 @@ const QUALITY = param('quality', '720', 'Optional: 144, 240, 360, 480, 720 or 10
 const dl = (site, name, ex, what, run) => ({ path: `/api/scraper/${site}/download`, remote: `${site}/download`, category: 'Social', name: `${name} download`, cost: 2, desc: `Download link for ${what}`, params: DL(ex), run });
 
 export default [
-  { ...dl('youtube', 'YouTube', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'a public video (video or audio, or a chosen quality)', (p, env) => import('./yt_quality.js').then((m) => m.ytDownload(p, env))), params: [...DL('https://www.youtube.com/watch?v=dQw4w9WgXcQ'), QUALITY] },
+  { ...dl('youtube', 'YouTube', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'a public video (video or audio, or a chosen quality)', (p, env) => import('./yt_quality.js').then((m) => m.ytDownload(p, env))), params: [param('url', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'YouTube link'), param('type', 'video', 'video or audio', false), QUALITY] },
   dl('tiktok', 'TikTok', 'https://www.tiktok.com/@scout2015/video/6718335390845095173', 'a public TikTok video (video or audio)', tiktok),
   dl('facebook', 'Facebook', 'https://www.facebook.com/watch/?v=10153231379946729', 'a public Facebook video', social('facebook', 'Facebook', ['facebook.com', 'fb.watch'])),
   dl('instagram', 'Instagram', 'https://www.instagram.com/p/fA9uwTtkSN/', 'a public Instagram reel / video', social('instagram', 'Instagram', ['instagram.com']))

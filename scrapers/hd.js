@@ -76,9 +76,9 @@ async function fb(p, platform, label, hosts) {
 }
 
 async function hdVideo(p, env = {}) {
-  guard(p);
   const h = host(p.url);
-  if (on(h, 'youtube.com', 'youtu.be')) return yt(p, env);
+  if (on(h, 'youtube.com', 'youtu.be')) return yt(p, env); // YouTube: no rightsConfirmed needed
+  guard(p);
   if (on(h, 'tiktok.com')) return tt(p);
   if (on(h, 'twitter.com', 'x.com')) return tw(p);
   if (on(h, 'facebook.com', 'fb.watch')) return fb(p, 'facebook', 'Facebook', ['facebook.com', 'fb.watch']);
@@ -88,5 +88,5 @@ async function hdVideo(p, env = {}) {
 
 export default [
   { path: '/api/video/hd', category: 'Social', name: 'HD Video Downloader', cost: 2, isNew: true, desc: 'Best-quality video link for YouTube, TikTok, Facebook, Instagram and X, with every quality listed (no WhatsApp-style blur)',
-    params: [param('url', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'YouTube / TikTok / Facebook / Instagram / X link'), param('rightsConfirmed', 'true', 'Must be true: you own the media or have permission to download it')], run: hdVideo }
+    params: [param('url', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'YouTube / TikTok / Facebook / Instagram / X link'), param('rightsConfirmed', 'true', 'Needed for TikTok / Facebook / Instagram / X (not for YouTube)', false)], run: hdVideo }
 ];

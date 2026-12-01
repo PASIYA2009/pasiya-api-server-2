@@ -36,6 +36,10 @@ Tests: `node test/run.mjs` (offline, mocked sites, no install needed).
 - Downloads are best effort (sites change; YouTube may refuse Cloudflare Workers's datacenter IPs). For maximum reliability host the separate yt-dlp service (`pasiya-scraper-api`) and set `SCRAPER_URL` + `SCRAPER_SHARED_SECRET`: it then answers the download endpoints instead.
 - `maxDuration` is 30s in `vercel.json` (Hobby allows up to 60).
 
+## v4.5
+- **YouTube downloads no longer need `rightsConfirmed`:** `/api/scraper/youtube/download`, `/api/yt/mp4-dl`, `/api/yt/mp3-dl`, `/api/yt/quality` and YouTube links on `/api/video/hd` work with just `url` (+ optional `type` / `quality`). Other sites keep the flag.
+- **Watch-page source:** when the app-client player API gives no links, the public watch page (`ytInitialPlayerResponse`) is read before the mirrors. Ciphered links are skipped; 403 / 429 / login / age-check are reported, never bypassed.
+
 ## v4.4
 - **`quality` parameter on the existing YouTube downloads:** `/api/yt/mp4-dl` and `/api/scraper/youtube/download` now accept `quality=144|240|360|480|720|1080` (empty = best, as before). The answer also lists every `qualities` row and the `audio` file.
 - **`/api/yt/quality` (list everything at once):** one call returns direct links for 144p, 240p, 360p, 480p, 720p and 1080p plus the best audio. Rows have `hasAudio`; YouTube serves most 480p+ files video-only (`needsAudioMerge: true`), merge them with `audio` using ffmpeg.

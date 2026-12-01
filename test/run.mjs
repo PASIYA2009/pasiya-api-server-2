@@ -348,7 +348,7 @@ r = await call('/api/config'); ok('config', r.b.signupCoins === 10 && r.b.adminC
   r = await G('/api/twitter?url=' + encodeURIComponent('https://x.com/user/status/1234567')); ok('twitter needs rightsConfirmed', r.s === 400, r);
   r = await G('/api/twitter?rightsConfirmed=true&url=' + encodeURIComponent('https://evil.com/user/status/1234567')); ok('twitter rejects other hosts', r.s === 400, r);
   r = await G('/api/spotify?url=' + encodeURIComponent('https://open.spotify.com/track/abc')); ok('spotify metadata', r.s === 200 && r.b.result.title === 'Song' && r.b.result.type === 'track', r);
-  r = await G('/api/yt/mp3-dl?url=' + encodeURIComponent('https://youtu.be/dQw4w9WgXcQ')); ok('yt mp3 needs rightsConfirmed', r.s === 400, r);
+  r = await G('/api/yt/mp3-dl?url=' + encodeURIComponent('https://youtu.be/dQw4w9WgXcQ')); ok('yt mp3 works without rightsConfirmed', r.s !== 400, r);
 }
 
 // ---- v3.8: HD downloader, QR, IP, watermark gate, admin switches, health check, removed APIs -------------------
@@ -371,7 +371,8 @@ r = await call('/api/config'); ok('config', r.b.signupCoins === 10 && r.b.adminC
   r = await G('/api/social/reddit/search'); ok('social: missing input = 400', r.s === 400, r);
   r = await call('/api/catalog'); ok('thenux-ai + twitter_v2 removed from the catalog', !r.b.apis.some((a) => /thenux|twitter_v2/.test(a.path)), r.b.apis.length);
   r = await G('/api/thenux-ai?prompt=hi'); ok('thenux-ai route is gone (404)', r.s === 404, r);
-  r = await G('/api/video/hd?url=' + encodeURIComponent('https://youtu.be/dQw4w9WgXcQ')); ok('hd needs rightsConfirmed', r.s === 400, r);
+  r = await G('/api/video/hd?url=' + encodeURIComponent('https://youtu.be/dQw4w9WgXcQ')); ok('hd youtube works without rightsConfirmed', r.s === 200, r);
+  r = await G('/api/video/hd?url=' + encodeURIComponent('https://www.facebook.com/watch/?v=123')); ok('hd facebook still needs rightsConfirmed', r.s === 400, r);
   r = await G('/api/video/hd?rightsConfirmed=true&url=' + encodeURIComponent('https://youtu.be/dQw4w9WgXcQ')); ok('hd youtube: best link + whatsapp tip + audio', r.s === 200 && r.b.result.best.url === 'https://gv/18' && /DOCUMENT/.test(r.b.result.whatsappTip) && r.b.result.bestAudio?.url === 'https://gv/140', r);
   r = await G('/api/video/hd?rightsConfirmed=true&url=' + encodeURIComponent('https://www.facebook.com/watch/?v=123')); ok('hd facebook falls back to public file', r.s === 200 && r.b.result.best.url === 'https://cdn/fb.mp4', r);
   r = await G('/api/video/hd?rightsConfirmed=true&url=' + encodeURIComponent('https://x.com/user/status/1234567')); ok('hd twitter picks highest quality', r.s === 200 && r.b.result.best.quality === '1280p', r);

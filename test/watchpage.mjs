@@ -13,7 +13,7 @@ globalThis.fetch = async (input) => {
   if (u.includes('youtube.com/watch')) return new Response('<html><script>var ytInitialPlayerResponse = ' + JSON.stringify(pr) + ';var meta = {};</script></html>', { status: 200 });
   return j({}, 500);
 };
-const P = { url: 'https://youtu.be/dQw4w9WgXcQ', rightsConfirmed: 'true' };
+const P = { url: 'https://youtu.be/dQw4w9WgXcQ' };
 let r = await youtube(P, {});
 ok('video link comes from watch page (ciphered skipped)', r.download.url === 'https://gv/360.mp4' && r.download.title === 'Watch vid');
 r = await youtube({ ...P, type: 'audio' }, {});

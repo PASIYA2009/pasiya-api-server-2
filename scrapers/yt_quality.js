@@ -2,10 +2,9 @@
 // Links come from the same sources as /api/yt/mp4-dl (player API first, public mirrors / cobalt / Apify as backup).
 // Note: YouTube serves 480p and above mostly as VIDEO-ONLY files. Those rows have hasAudio=false and need `audio` merged (ffmpeg).
 import { HttpError, param } from '../system/util.js';
-import { guard, ytId, ytPlayer, ytFallback, youtube, out } from './download.js';
+import { ytGuard, ytId, ytPlayer, ytFallback, youtube, out } from './download.js';
 
 const TARGETS = [144, 240, 360, 480, 720, 1080];
-const RIGHTS = param('rightsConfirmed', 'true', 'Must be true: you own the media or have permission to download it');
 
 const row = (f, hasAudio) => ({
   quality: (f.height || 0) + 'p', height: f.height || 0, fps: f.fps || null,
@@ -26,7 +25,6 @@ function pickQualities(full, only) {
 }
 
 async function ytQuality(p, env = {}) {
-  guard(p);
   const id = ytId(p.url);
   let title = null, full = [], only = [], audio = null, via = 'player';
 
@@ -73,7 +71,7 @@ async function ytQuality(p, env = {}) {
 
 // Used by the EXISTING YouTube download endpoints: quality=144|240|360|480|720|1080 picks that file; no quality = old behaviour (best).
 export async function ytDownload(p, env = {}) {
-  const type = guard(p);
+  const type = ytGuard(p);
   const want = parseInt(String(p.quality || '').replace(/\D/g, ''), 10) || 0;
   if (type === 'audio' || !want) return youtube(p, env);
   const r = await ytQuality(p, env);
@@ -87,5 +85,5 @@ export async function ytDownload(p, env = {}) {
 export default [
   { path: '/api/yt/quality', remote: undefined, category: 'Social', name: 'YouTube All Qualities', cost: 2, isNew: true,
     desc: 'Direct links for 144p, 240p, 360p, 480p, 720p and 1080p of a public YouTube video, plus the best audio file',
-    params: [param('url', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'YouTube link'), RIGHTS], run: ytQuality }
+    params: [param('url', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'YouTube link')], run: ytQuality }
 ];
