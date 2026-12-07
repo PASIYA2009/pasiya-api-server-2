@@ -97,6 +97,7 @@ globalThis.fetch = async (input, init = {}) => {
   }
   if (url.includes('text.pollinations.ai')) return j({ choices: [{ message: { content: 'free hi' } }] });
   if (url.includes('tikwm.com/api')) return j(String(init.body).includes('bad') ? { code: -1 } : { code: 0, data: { title: 'tt vid', play: 'https://cdn/tt.mp4', hdplay: 'https://cdn/tt_hd.mp4', music: '/music/a.mp3' } });
+  if (url.includes('youtubei/v1/player')) return j(JSON.parse(init.body).videoId === 'LOGINNEEDED' ? { playabilityStatus: { status: 'LOGIN_REQUIRED' } } : { playabilityStatus: { status: 'OK' }, videoDetails: { title: 'Rick Roll' }, streamingData: { formats: [{ url: 'https://gv/18', mimeType: 'video/mp4; codecs="avc1"', height: 360 }, { signatureCipher: 'x', mimeType: 'video/mp4', height: 720 }], adaptiveFormats: [{ url: 'https://gv/140', mimeType: 'audio/mp4; codecs="mp4a"', bitrate: 128000, contentLength: '999' }] } });
   if (url.includes('api.cloudflare.com')) return j({ success: true, result: { response: 'cf says hi via ' + url.split('/run/')[1] } });
   if (url.includes('generativelanguage')) return j({ candidates: [{ content: { parts: [{ text: 'Hello from Gemini' }] } }] });
   if (url.includes('openrouter.ai')) return j({ error: { message: 'rate limited' } }, 429);
@@ -109,7 +110,7 @@ globalThis.fetch = async (input, init = {}) => {
   if (url.includes('syndication.twitter.com')) return new Response('<script id="__NEXT_DATA__" type="application/json">' + JSON.stringify({ props: { pageProps: { timeline: { entries: [{ type: 'tweet', content: { tweet: { id_str: '11', full_text: 'hello world', favorite_count: 4, user: { screen_name: 'nasa', name: 'NASA' } } } }] } } } }) + '</script>');
   if (url.includes('youtube.com/results')) return new Response(`<html><script>var ytInitialData = ${JSON.stringify({ contents: { a: [{ videoRenderer: { videoId: 'abc123', title: { runs: [{ text: 'Sinhala "song" {x}' }] }, lengthText: { simpleText: '3:25' }, ownerText: { runs: [{ text: 'Chan' }] }, viewCountText: { simpleText: '1,234 views' }, thumbnail: { thumbnails: [{ url: 'https://i/y.jpg' }] } } }, { videoRenderer: { videoId: 'def456', title: { runs: [{ text: 'Two' }] } } }] } })};</script></html>`);
   if (url.includes('youtube.com/oembed')) return url.includes('missing') ? j({}, 404) : j({ title: 'Never Gonna', author_name: 'Rick', author_url: 'https://yt/rick', thumbnail_url: 'https://i/t.jpg' });
-  if (url.includes('youtube.com/watch')) return new Response('<script>var ytInitialPlayerResponse = ' + JSON.stringify(url.includes('LOGINNEEDED') ? { playabilityStatus: { status: 'LOGIN_REQUIRED' } } : { playabilityStatus: { status: 'OK' }, videoDetails: { videoId: 'dQw', title: 'Rick Roll', lengthSeconds: '212', viewCount: '99', shortDescription: 'desc { }' }, streamingData: { formats: [{ url: 'https://gv/18', mimeType: 'video/mp4; codecs="avc1"', height: 360 }, { signatureCipher: 'x', mimeType: 'video/mp4', height: 720 }], adaptiveFormats: [{ url: 'https://gv/140', mimeType: 'audio/mp4; codecs="mp4a"', bitrate: 128000, contentLength: '999' }] } }) + ';</script>');
+  if (url.includes('youtube.com/watch')) return new Response('<script>var ytInitialPlayerResponse = {"videoDetails":{"videoId":"dQw","lengthSeconds":"212","viewCount":"99","shortDescription":"desc { }"}};</script>');
   if (url.includes('tiktok.com/oembed')) return j({ title: 'tt vid', author_name: 'user1', author_url: 'https://tiktok.com/@user1', thumbnail_url: 'https://i/tt.jpg' });
   if (url.includes('facebook.com/watch')) return new Response('<meta property="og:video" content="https://cdn/fb.mp4"><meta property="og:title" content="FB &amp; post"><meta content="https://i/fb.jpg" property="og:image"><meta property="og:description" content="hello">');
   if (url.includes('instagram.com')) return new Response('<html>login wall</html>');
@@ -205,9 +206,9 @@ r = await call('/api/spin', { method: 'POST', ...auth }, user2); ok('spin twice 
 const fast = { ...env, RATE_LIMIT_PER_MIN: '1000' };
 const user3 = { ...user2, SCRAPER_URL: 'https://scraper.example', SCRAPER_SHARED_SECRET: 'sh-secret' };
 r = await call('/api/me', auth, user3); const cBefore = r.b.coins;
-const nCalls = SCRAPER_CALLS.length;
-r = await call(`/api/scraper/youtube/download?apikey=${KEY}&url=${encodeURIComponent('https://www.youtube.com/watch?v=dQw4w9WgXcQ')}&rightsConfirmed=true&type=audio`, {}, user3);
-ok('youtube download answered by the built-in engine (not forwarded)', r.s === 200 && r.b.result.download.url === 'https://gv/140' && SCRAPER_CALLS.length === nCalls, r);
+r = await call(`/api/scraper/youtube/download?apikey=${KEY}&url=${encodeURIComponent('https://www.youtube.com/watch?v=v1')}&rightsConfirmed=true&type=audio`, {}, user3);
+ok('download forwarded to the Node service', r.s === 200 && r.b.result.download.url === 'https://scraper.example/dl/tok', r);
+ok('forward used the shared secret + sent the options', SCRAPER_CALLS.at(-1)?.key === 'sh-secret' && JSON.parse(SCRAPER_CALLS.at(-1).body).rightsConfirmed === 'true' && JSON.parse(SCRAPER_CALLS.at(-1).body).type === 'audio', SCRAPER_CALLS.at(-1));
 r = await call('/api/me', auth, user3); ok('download costs 2 coins', r.b.coins === cBefore - 2, { cBefore, now: r.b.coins });
 r = await call(`/api/scraper/tiktok/download?apikey=${KEY}&url=x`, {}, fast); ok('download w/o rightsConfirmed -> 400', r.s === 400, r);
 r = await call(`/api/scraper/gdrive/resolve?apikey=${KEY}&url=${encodeURIComponent('https://drive.google.com/file/d/1AbCdEfGhIjKlMnOp/view?usp=sharing')}`, {}, fast);
@@ -231,7 +232,7 @@ r = await D('facebook', 'https://www.facebook.com/watch/?v=123'); ok('keyless fa
 r = await D('instagram', 'https://www.instagram.com/reel/abc/'); ok('instagram login wall -> 404', r.s === 404, r);
 r = await D('youtube', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'); ok('keyless youtube video (skips ciphered format)', r.s === 200 && r.b.result.download.url === 'https://gv/18' && r.b.result.download.title === 'Rick Roll', r);
 r = await D('youtube', 'https://youtu.be/dQw4w9WgXcQ', '&type=audio'); ok('keyless youtube audio', r.s === 200 && r.b.result.download.url === 'https://gv/140' && r.b.result.download.filesize === 999, r);
-r = await D('youtube', 'https://www.youtube.com/watch?v=LOGINNEEDED'); ok('youtube sign-in restriction -> clear 503', r.s === 503 && /Could not get this video/.test(r.b.error), r);
+r = await D('youtube', 'https://www.youtube.com/watch?v=LOGINNEEDED'); ok('youtube sign-in restriction -> clear 503', r.s === 503 && /requires sign-in/.test(r.b.error), r);
 r = await D('youtube', 'https://evil.example/watch?v=dQw4w9WgXcQ'); ok('download wrong host -> 400', r.s === 400, r);
 for (const dead of ['sinhalasub/search', 'sinhalasub/details', 'sinhalasub/direct']) { r = await call(`/api/scraper/${dead}?apikey=${KEY}&query=x`, {}, user3); ok(`legacy removed: ${dead} -> 404`, r.s === 404, r); }
 r = await call(`/api/cinesubz/search?q=Avatar&apikey=${KEY}`); ok('CineSubz search returns movie results', r.s === 200 && r.b.result.count === 2 && r.b.result.results[0].title === 'Avatar 2026', r);
