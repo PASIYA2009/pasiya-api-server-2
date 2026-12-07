@@ -2,7 +2,7 @@
 // Links come from the same sources as /api/yt/mp4-dl (player API first, public mirrors / cobalt / Apify as backup).
 // Note: YouTube serves 480p and above mostly as VIDEO-ONLY files. Those rows have hasAudio=false and need `audio` merged (ffmpeg).
 import { HttpError, param } from '../system/util.js';
-import { ytGuard, ytId, ytPlayer, ytFallback, youtube, out } from './download.js';
+import { ytGuard, ytId, ytPlayer, youtube, out } from './download.js';
 
 const TARGETS = [144, 240, 360, 480, 720, 1080];
 
@@ -42,20 +42,7 @@ async function ytQuality(p, env = {}) {
     const a = (sd.adaptiveFormats || []).filter((f) => f.url && /^audio\/mp4/.test(f.mimeType || '')).sort((x, y) => (y.bitrate || 0) - (x.bitrate || 0))[0];
     if (a) audio = { quality: 'audio', mime: 'audio/mp4', bitrate: a.bitrate || 0, filesize: Number(a.contentLength) || null, url: a.url };
   } else {
-    via = 'backup';
-    const f = await ytFallback(env, id, 'video'); // throws a clear 503 when every backup failed
-    const m = f.mirrors;
-    if (m) {
-      title = m.title;
-      const nm = (x, hasAudio) => row({ ...x, height: x.height || parseInt(x.quality) || 0 }, hasAudio);
-      full = m.video.map((x) => nm(x, true));
-      only = m.videoOnly.map((x) => nm(x, false));
-      const a = [...m.audio].sort((x, y) => y.bitrate - x.bitrate)[0];
-      if (a) audio = { quality: 'audio', mime: 'audio/mp4', bitrate: a.bitrate || 0, filesize: a.filesize || null, url: a.url };
-    } else { // cobalt / Apify return ONE file only
-      title = f.title;
-      full = [row({ height: f.height || 720, mime: 'video/mp4', filesize: f.filesize, url: f.url }, true)];
-    }
+    throw new HttpError(503, 'YouTube did not provide directly usable MP4 stream URLs for this video. It may require player-signature processing or be unavailable to this server.');
   }
 
   const qualities = pickQualities(full, only);
