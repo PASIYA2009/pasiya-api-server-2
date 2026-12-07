@@ -37,6 +37,7 @@ Tests: `node test/run.mjs` (offline, mocked sites, no install needed).
 - `maxDuration` is 30s in `vercel.json` (Hobby allows up to 60).
 
 ## v4.5
+- **New YouTube download engine (`scrapers/yt_engine.js`):** all YouTube download endpoints (`/api/scraper/youtube/download`, `/api/yt/mp4-dl`, `/api/yt/mp3-dl`, `/api/yt/quality`, YouTube on `/api/video/hd`) now get their links from one engine: YouTube watch page -> Piped -> Invidious. Paths and response shapes are unchanged. The old app-client player API, cobalt (`COBALT_API_URL`), Apify downloader and yt-dlp forwarding for YouTube were removed, so those older notes below no longer apply to YouTube.
 - **YouTube downloads no longer need `rightsConfirmed`:** `/api/scraper/youtube/download`, `/api/yt/mp4-dl`, `/api/yt/mp3-dl`, `/api/yt/quality` and YouTube links on `/api/video/hd` work with just `url` (+ optional `type` / `quality`). Other sites keep the flag.
 - **Watch-page source:** when the app-client player API gives no links, the public watch page (`ytInitialPlayerResponse`) is read before the mirrors. Ciphered links are skipped; 403 / 429 / login / age-check are reported, never bypassed.
 

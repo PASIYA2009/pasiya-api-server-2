@@ -3,7 +3,8 @@
 // (Direct links come from the platforms' own public data; Vercel never streams the file.)
 import { HttpError, fetchT, cached, param } from '../system/util.js';
 import { UA, safeUrl } from './_web.js';
-import { guard, ytId, ytPlayer, ytFallback, tiktok, social } from './download.js';
+import { guard, ytId, tiktok, social } from './download.js';
+import { ytGet } from './yt_engine.js';
 import { twitter } from './more_dl.js';
 
 const TIP = 'WhatsApp recompresses every video sent as "Video" or posted as a Status, which is why it turns blurry. '
@@ -17,32 +18,14 @@ const pack = (platform, title, list, extra = {}) => {
 const host = (raw) => { try { return new URL(String(raw || '').trim()).hostname.replace(/^(www|m|mobile|web)\./, ''); } catch { throw new HttpError(400, 'url must be a full link (https://...).'); } };
 const on = (h, ...d) => d.some((x) => h === x || h.endsWith('.' + x));
 
-// Backup path (YouTube blocked this server): public mirrors give every quality; cobalt / Apify give one file.
-async function ytBackup(p, env, id) {
-  const f = await ytFallback(env, id, 'video');
-  const m = f.mirrors, q = (x) => ({ ...x });
-  if (m) {
-    const r = pack('youtube', m.title, m.video.length ? m.video : m.videoOnly.map(q));
-    const top = [...m.videoOnly].sort((a, b) => b.height - a.height)[0], audio = [...m.audio].sort((a, b) => b.bitrate - a.bitrate)[0] || null;
-    return { ...r, ...(top && top.height > (r.best.height || 0) ? { highestVideoOnly: top, note: `${top.quality} exists but has no sound: merge highestVideoOnly + bestAudio with ffmpeg.` } : {}), bestAudio: audio, via: 'mirror' };
-  }
-  return pack('youtube', f.title, [{ quality: f.height ? f.height + 'p' : 'video', height: f.height || 0, mime: 'video/mp4', hasAudio: true, filesize: f.filesize, url: f.url }], { via: 'backup downloader' });
-}
-async function yt(p, env = {}) {
-  const id = ytId(p.url);
-  let d; try { d = await ytPlayer(id); } catch { return ytBackup(p, env, id); }
-  const st = d.playabilityStatus?.status;
-  if (st === 'ERROR' || st === 'UNPLAYABLE') throw new HttpError(404, 'Video not found or not available.');
-  const sd = d.streamingData || {};
-  if (st === 'LOGIN_REQUIRED' || ![...(sd.formats || []), ...(sd.adaptiveFormats || [])].some((f) => f.url)) return ytBackup(p, env, id);
-  const q = (f, hasAudio) => ({ quality: f.qualityLabel || (f.height ? f.height + 'p' : f.audioQuality || 'audio'), height: f.height || 0, width: f.width || null, fps: f.fps || null, mime: String(f.mimeType || '').split(';')[0], bitrate: f.bitrate || 0, filesize: Number(f.contentLength) || null, hasAudio, url: f.url });
-  const full = (sd.formats || []).filter((f) => f.url && /^video\/mp4/.test(f.mimeType || '')).map((f) => q(f, true));
-  const only = (sd.adaptiveFormats || []).filter((f) => f.url && /^video\/mp4/.test(f.mimeType || '')).map((f) => q(f, false));
-  const audio = (sd.adaptiveFormats || []).filter((f) => f.url && /^audio\/mp4/.test(f.mimeType || '')).map((f) => q(f, true)).sort((a, b) => b.bitrate - a.bitrate)[0] || null;
+// YouTube: every quality from the engine (watch page -> Piped -> Invidious).
+async function yt(p) {
+  const d = await ytGet(ytId(p.url));
+  const audio = d.audio[0] || null;
+  const r = pack('youtube', d.title, d.video.length ? d.video : d.videoOnly);
   // `best` = highest quality that already has sound. Higher qualities on YouTube come as video-only streams and must be merged with `bestAudio` (ffmpeg).
-  const r = pack('youtube', d.videoDetails?.title, full.length ? full : only);
-  const top = [...only].sort((a, b) => b.height - a.height)[0];
-  return { ...r, ...(top && top.height > (r.best.height || 0) ? { highestVideoOnly: top, bestAudio: audio, note: `${top.quality} exists but has no sound: merge highestVideoOnly + bestAudio with ffmpeg.` } : {}), bestAudio: audio };
+  const top = [...d.videoOnly].sort((a, b) => b.height - a.height)[0];
+  return { ...r, ...(top && top.height > (r.best.height || 0) ? { highestVideoOnly: top, note: `${top.quality} exists but has no sound: merge highestVideoOnly + bestAudio with ffmpeg.` } : {}), bestAudio: audio, via: d.source };
 }
 
 async function tt(p) {
@@ -77,7 +60,7 @@ async function fb(p, platform, label, hosts) {
 
 async function hdVideo(p, env = {}) {
   const h = host(p.url);
-  if (on(h, 'youtube.com', 'youtu.be')) return yt(p, env); // YouTube: no rightsConfirmed needed
+  if (on(h, 'youtube.com', 'youtu.be')) return yt(p); // YouTube: no rightsConfirmed needed
   guard(p);
   if (on(h, 'tiktok.com')) return tt(p);
   if (on(h, 'twitter.com', 'x.com')) return tw(p);
