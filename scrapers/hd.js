@@ -18,9 +18,9 @@ const pack = (platform, title, list, extra = {}) => {
 const host = (raw) => { try { return new URL(String(raw || '').trim()).hostname.replace(/^(www|m|mobile|web)\./, ''); } catch { throw new HttpError(400, 'url must be a full link (https://...).'); } };
 const on = (h, ...d) => d.some((x) => h === x || h.endsWith('.' + x));
 
-// YouTube: qualities from the engine (Cobalt).
-async function yt(p, env = {}) {
-  const d = await ytGet(ytId(p.url), env);
+// YouTube: every quality from the engine (watch page -> Piped -> Invidious).
+async function yt(p) {
+  const d = await ytGet(ytId(p.url));
   const audio = d.audio[0] || null;
   const r = pack('youtube', d.title, d.video.length ? d.video : d.videoOnly);
   // `best` = highest quality that already has sound. Higher qualities on YouTube come as video-only streams and must be merged with `bestAudio` (ffmpeg).
@@ -60,7 +60,7 @@ async function fb(p, platform, label, hosts) {
 
 async function hdVideo(p, env = {}) {
   const h = host(p.url);
-  if (on(h, 'youtube.com', 'youtu.be')) return yt(p, env); // YouTube: no rightsConfirmed needed
+  if (on(h, 'youtube.com', 'youtu.be')) return yt(p); // YouTube: no rightsConfirmed needed
   guard(p);
   if (on(h, 'tiktok.com')) return tt(p);
   if (on(h, 'twitter.com', 'x.com')) return tw(p);

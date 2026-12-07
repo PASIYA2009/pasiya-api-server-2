@@ -1,5 +1,5 @@
 // YouTube per-quality direct links: 144p, 240p, 360p, 480p, 720p, 1080p (+ best audio) in ONE call.
-// Links come from scrapers/yt_engine.js (Cobalt API).
+// Links come from scrapers/yt_engine.js (YouTube watch page first, then Piped / Invidious mirrors).
 // Note: YouTube serves 480p and above mostly as VIDEO-ONLY files. Those rows have hasAudio=false and need `audio` merged (ffmpeg).
 import { HttpError, param } from '../system/util.js';
 import { ytGuard, ytId, youtube, out } from './download.js';
@@ -19,13 +19,13 @@ function pickQualities(full, only) {
   return out;
 }
 
-async function ytQuality(p, env = {}) {
+async function ytQuality(p) {
   const id = ytId(p.url);
-  const d = await ytGet(id, env);
+  const d = await ytGet(id);
   const qualities = pickQualities(d.video, d.videoOnly);
   if (!qualities.length) throw new HttpError(404, 'No downloadable MP4 qualities were found for this video.');
   const a = d.audio[0];
-  const audio = a ? { quality: 'audio', mime: a.mime, bitrate: a.bitrate || 0, filesize: a.filesize || null, url: a.url } : null;
+  const audio = a ? { quality: 'audio', mime: 'audio/mp4', bitrate: a.bitrate || 0, filesize: a.filesize || null, url: a.url } : null;
   const missing = TARGETS.filter((h) => !qualities.some((q) => q.height === h)).map((h) => h + 'p');
   return {
     platform: 'youtube', id, title: d.title, thumbnail: d.thumbnail, via: d.source,
@@ -39,8 +39,8 @@ async function ytQuality(p, env = {}) {
 export async function ytDownload(p, env = {}) {
   const type = ytGuard(p);
   const want = parseInt(String(p.quality || '').replace(/\D/g, ''), 10) || 0;
-  if (type === 'audio' || !want) return youtube(p, env);
-  const r = await ytQuality(p, env);
+  if (type === 'audio' || !want) return youtube(p);
+  const r = await ytQuality(p);
   const pick = r.qualities.find((q) => q.height === want);
   if (!pick) throw new HttpError(404, `${want}p is not available for this video. Available: ${r.qualities.map((q) => q.quality).join(', ')}.`);
   const o = out('youtube', r.title, 'video', 'mp4', pick.url);

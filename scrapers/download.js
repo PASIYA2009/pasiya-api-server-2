@@ -1,6 +1,6 @@
 // Download links for public videos, with NO key and NO yt-dlp, straight from the platforms' public data.
 // Each endpoint returns a direct link to the file on the platform's own CDN (Vercel never streams the video itself).
-// Best effort: sites change, and YouTube / Cobalt may refuse datacenter IPs.
+// Best effort: sites change, and YouTube may refuse datacenter IPs (then the Piped / Invidious mirrors in yt_engine.js answer).
 import { HttpError, fetchT, cached, param } from '../system/util.js';
 import { UA, safeUrl, ogDetails } from './_web.js';
 import { ytGet } from './yt_engine.js';
@@ -35,7 +35,7 @@ export const social = (platform, label, hosts) => async (p) => {
   return out(platform, info.title, 'video', 'mp4', info.video);
 };
 
-// ---- YouTube: links come from scrapers/yt_engine.js (Cobalt API) ----
+// ---- YouTube: links come from scrapers/yt_engine.js (YouTube watch page -> Piped -> Invidious) ----
 export function ytId(raw) {
   const u = new URL(safeUrl(raw, ['youtube.com', 'youtu.be']));
   const id = u.hostname.endsWith('youtu.be') ? u.pathname.slice(1) : u.searchParams.get('v') || u.pathname.match(/^\/(?:shorts|embed|live)\/([\w-]{11})/)?.[1];
@@ -43,12 +43,12 @@ export function ytId(raw) {
   return id;
 }
 const tallest = (l) => [...l].sort((a, b) => b.height - a.height || b.bitrate - a.bitrate)[0];
-export async function youtube(p, env = {}) {
+export async function youtube(p) {
   const type = ytGuard(p), id = ytId(p.url);
-  const d = await ytGet(id, env);
+  const d = await ytGet(id);
   const pick = type === 'audio' ? d.audio[0] : tallest(d.video) || tallest(d.videoOnly);
   if (!pick) throw new HttpError(404, type === 'audio' ? 'No audio file was found for this video.' : 'No downloadable MP4 was found for this video.');
-  const o = out('youtube', d.title, type, type === 'audio' ? (/mpeg/.test(pick.mime) ? 'mp3' : 'm4a') : 'mp4', pick.url);
+  const o = out('youtube', d.title, type, type === 'audio' ? 'm4a' : 'mp4', pick.url);
   o.download.filesize = pick.filesize || null;
   if (type === 'video' && !pick.hasAudio) Object.assign(o.download, { hasAudio: false, needsAudioMerge: true });
   return o;
