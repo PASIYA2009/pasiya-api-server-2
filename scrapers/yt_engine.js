@@ -1,86 +1,57 @@
-// YouTube download engine (the ONLY place that gets YouTube stream links).
-// Order: 1) YouTube watch page  2) Piped mirrors  3) Invidious mirrors. The first one that gives links wins.
-// Every source is normalised to the same shape so download.js / yt_quality.js / hd.js never care where the links came from:
-//   { source, id, title, author, thumbnail, video: [with sound], videoOnly: [no sound], audio: [best first] }
+// YouTube download engine (the ONLY place that gets YouTube stream links): Cobalt API.
+// Asks the Cobalt servers for 360p / 720p / 1080p MP4 (with sound) and an MP3, all in parallel; the first server that answers wins.
+// Optional: set COBALT_API_URL (+ COBALT_API_KEY) in the Cloudflare dashboard for your own / keyed Cobalt server, which is tried first.
+// Every answer is normalised to the shape download.js / yt_quality.js / hd.js expect:
+//   { source, id, title, author, thumbnail, video: [with sound], videoOnly: [], audio: [] }
 //   each file: { quality, height, fps, mime, bitrate, hasAudio, filesize, url }
 import { HttpError, fetchT, cached } from '../system/util.js';
-import { UA, page } from './_web.js';
-import { jsonAfter } from './youtube.js';
+import { UA } from './_web.js';
 
-const PIPED = ['https://piped.video', 'https://pipedapi.kavin.rocks', 'https://api.piped.projectsegfau.lt'];
-const INVIDIOUS = ['https://inv.nadeko.net', 'https://invidious.privacyredirect.com', 'https://iv.datura.network'];
+const SERVERS = ['https://api.cobalt.tools/api/json', 'https://cobalt-api.kavin.rocks/api/json', 'https://api.cobalt.tools'];
+const QUALITIES = ['360', '720', '1080'];
 
-const mime = (t) => String(t || '').split(';')[0].trim();
-const file = (o) => ({ quality: o.quality || (o.height ? o.height + 'p' : 'video'), height: o.height || 0, fps: o.fps || null, mime: o.mime, bitrate: o.bitrate || 0, hasAudio: !!o.hasAudio, filesize: o.filesize || null, url: o.url });
-const absUrl = (base, u) => (/^https?:\/\//i.test(u) ? u : base + u);
-const byBitrate = (a, b) => b.bitrate - a.bitrate;
-const getJson = async (u) => { try { const r = await fetchT(u, { headers: { 'User-Agent': UA, Accept: 'application/json' } }, 9000); if (r.ok) return await r.json().catch(() => null); } catch { /* next mirror */ } return null; };
+// One request body that both the old (v7: vQuality / isAudioOnly) and the new (v10: videoQuality / downloadMode) Cobalt APIs understand.
+const body = (url, q) => JSON.stringify(q
+  ? { url, vCodec: 'h264', vQuality: q, aFormat: 'mp3', filenamePattern: 'classic', isAudioOnly: false, disableMetadata: false, videoQuality: q, youtubeVideoCodec: 'h264', downloadMode: 'auto', audioFormat: 'mp3' }
+  : { url, isAudioOnly: true, aFormat: 'mp3', filenamePattern: 'classic', disableMetadata: false, downloadMode: 'audio', audioFormat: 'mp3' });
 
-// ---------- METHOD 1 : YouTube watch page ----------
-// Only plain `url` formats are used. A signatureCipher format has no usable link without YouTube's player-JS decipher step
-// (the bare url inside it answers 403), so those are skipped instead of being shown as broken download links.
-async function tryYoutube(id) {
-  const html = await page('https://www.youtube.com/watch?v=' + id + '&hl=en&bpctr=9999999999&has_verified=1');
-  const d = jsonAfter(html, 'ytInitialPlayerResponse');
-  if (!d) throw new Error('no data');
-  const st = d.playabilityStatus?.status;
-  if (st === 'ERROR' || st === 'UNPLAYABLE') { const e = new HttpError(404, 'Video not found or not available.'); e.notFound = true; throw e; }
-  const sd = d.streamingData || {};
-  const mp4 = (f) => f.url && /^video\/mp4/.test(f.mimeType || '');
-  const video = (sd.formats || []).filter(mp4).map((f) => file({ quality: f.qualityLabel, height: f.height, fps: f.fps, mime: mime(f.mimeType), bitrate: f.bitrate, hasAudio: true, filesize: Number(f.contentLength), url: f.url }));
-  const videoOnly = (sd.adaptiveFormats || []).filter(mp4).map((f) => file({ quality: f.qualityLabel, height: f.height, fps: f.fps, mime: mime(f.mimeType), bitrate: f.bitrate, hasAudio: false, filesize: Number(f.contentLength), url: f.url }));
-  const audio = (sd.adaptiveFormats || []).filter((f) => f.url && /^audio\/mp4/.test(f.mimeType || ''))
-    .map((f) => file({ quality: 'audio', mime: 'audio/mp4', bitrate: f.bitrate, hasAudio: true, filesize: Number(f.contentLength), url: f.url })).sort(byBitrate);
-  if (!video.length && !videoOnly.length && !audio.length) throw new Error('no direct');
-  return { source: 'youtube', id, title: d.videoDetails?.title || null, author: d.videoDetails?.author || null, video, videoOnly, audio };
+async function ask(server, key, videoUrl, q) {
+  try {
+    const r = await fetchT(server, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'User-Agent': UA, ...(key ? { Authorization: 'Api-Key ' + key } : {}) }, body: body(videoUrl, q) }, 20000);
+    if (!r.ok) return null;
+    const j = await r.json().catch(() => null);
+    return j?.url ? j.url : null;
+  } catch { return null; }
 }
 
-// ---------- METHOD 2 : Piped ----------
-async function tryPiped(id) {
-  for (const base of PIPED) {
-    const j = await getJson(`${base}/streams/${id}`);
-    if (!j?.title || (!j.videoStreams?.length && !j.audioStreams?.length)) continue;
-    const vs = (j.videoStreams || []).filter((s) => s.url && /^video\/mp4/.test(s.mimeType || ''));
-    const mk = (s, hasAudio) => file({ quality: s.quality, height: s.height || parseInt(s.quality) || 0, fps: s.fps, mime: 'video/mp4', bitrate: s.bitrate, hasAudio, url: s.url });
-    return {
-      source: 'piped', id, title: j.title, author: j.uploader || null,
-      video: vs.filter((s) => !s.videoOnly).map((s) => mk(s, true)),
-      videoOnly: vs.filter((s) => s.videoOnly).map((s) => mk(s, false)),
-      audio: (j.audioStreams || []).filter((s) => s.url && /^audio\/mp4/.test(s.mimeType || ''))
-        .map((s) => file({ quality: 'audio', mime: 'audio/mp4', bitrate: s.bitrate, hasAudio: true, url: s.url })).sort(byBitrate)
-    };
-  }
-  throw new Error('piped fail');
+async function tryCobalt(server, key, videoUrl) {
+  const [audioUrl, ...vids] = await Promise.all([ask(server, key, videoUrl, null), ...QUALITIES.map((q) => ask(server, key, videoUrl, q))]);
+  const video = QUALITIES.map((q, i) => vids[i] && { quality: q + 'p', height: Number(q), fps: null, mime: 'video/mp4', bitrate: 0, hasAudio: true, filesize: null, url: vids[i] }).filter(Boolean);
+  const audio = audioUrl ? [{ quality: 'audio', height: 0, fps: null, mime: 'audio/mpeg', bitrate: 0, hasAudio: true, filesize: null, url: audioUrl }] : [];
+  if (!video.length && !audio.length) throw new Error('cobalt no url');
+  return { video, audio };
 }
 
-// ---------- METHOD 3 : Invidious ----------
-async function tryInvidious(id) {
-  for (const base of INVIDIOUS) {
-    const j = await getJson(`${base}/api/v1/videos/${id}?local=true`);
-    if (!j?.title || (!j.formatStreams?.length && !j.adaptiveFormats?.length)) continue;
-    const ad = j.adaptiveFormats || [];
-    const h = (s) => parseInt(s.resolution || s.qualityLabel) || 0;
-    return {
-      source: 'invidious', id, title: j.title, author: j.author || null,
-      video: (j.formatStreams || []).filter((s) => s.url && /mp4/.test(s.container || s.type || '')).map((s) => file({ quality: s.qualityLabel || s.quality, height: h(s), mime: 'video/mp4', hasAudio: true, url: absUrl(base, s.url) })),
-      videoOnly: ad.filter((s) => s.url && /^video\/mp4/.test(s.type || '')).map((s) => file({ quality: s.qualityLabel, height: h(s), fps: s.fps, mime: 'video/mp4', bitrate: Number(s.bitrate), hasAudio: false, filesize: Number(s.clen), url: absUrl(base, s.url) })),
-      audio: ad.filter((s) => s.url && /^audio\/mp4/.test(s.type || '')).map((s) => file({ quality: 'audio', mime: 'audio/mp4', bitrate: Number(s.bitrate), hasAudio: true, filesize: Number(s.clen), url: absUrl(base, s.url) })).sort(byBitrate)
-    };
-  }
-  throw new Error('invidious fail');
+// Title / author from YouTube's official oEmbed (best effort, never blocks the download).
+async function info(id) {
+  try {
+    const r = await fetchT(`https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${id}&format=json`, { headers: { 'User-Agent': UA } }, 8000);
+    if (r.ok) { const o = await r.json(); return { title: o.title || null, author: o.author_name || null }; }
+  } catch { /* defaults */ }
+  return { title: null, author: null };
 }
 
-// One call = everything for a video. Cached 10 minutes (stream links expire after a few hours).
-export const ytGet = (id) => cached('yt:engine:' + id, 600, async () => {
-  const errs = [];
-  for (const [name, fn] of [['youtube', tryYoutube], ['piped', tryPiped], ['invidious', tryInvidious]]) {
+// One call = everything for a video. Cached 10 minutes (links expire).
+export const ytGet = (id, env = {}) => cached('yt:engine:' + id, 600, async () => {
+  const videoUrl = 'https://www.youtube.com/watch?v=' + id;
+  const servers = [...(env.COBALT_API_URL ? [{ url: env.COBALT_API_URL.replace(/\/$/, '') + '/', key: env.COBALT_API_KEY }] : []), ...SERVERS.map((url) => ({ url, key: null }))];
+  const meta = info(id);
+  for (const s of servers) {
     try {
-      const r = await fn(id);
-      return { ...r, thumbnail: `https://i.ytimg.com/vi/${id}/hqdefault.jpg` };
-    } catch (e) {
-      if (e?.notFound) throw e;
-      errs.push(`${name}: ${e?.message || 'failed'}`);
-    }
+      const r = await tryCobalt(s.url, s.key, videoUrl);
+      const m = await meta;
+      return { source: 'cobalt', id, title: m.title || 'YouTube Video', author: m.author, thumbnail: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`, videoOnly: [], ...r };
+    } catch { /* next server */ }
   }
-  throw new HttpError(503, 'Could not get this video right now (private, age-restricted, or YouTube refused this server). Tried ' + errs.join(' | ') + '.');
+  throw new HttpError(503, 'Could not get this video right now. YouTube / Cobalt refused this server. Try again shortly.');
 });
