@@ -19,8 +19,10 @@ const host = (raw) => { try { return new URL(String(raw || '').trim()).hostname.
 const on = (h, ...d) => d.some((x) => h === x || h.endsWith('.' + x));
 
 async function yt(p, env = {}) {
-  const { download: d } = await ytmp4({ ...p, quality: p.quality || '1080' });
-  return pack('youtube', d.title, [{ quality: d.quality, height: parseInt(d.quality, 10) || 0, ext: 'mp4', hasAudio: true, url: d.url }], { via: 'y4dl' });
+  const r = await ytmp4({ ...p, quality: p.quality || '1080' }, env);
+  if (!r.download) return r; // still processing: pass the job id back
+  const d = r.download;
+  return pack('youtube', d.title, [{ quality: d.quality, height: parseInt(d.quality, 10) || 0, ext: 'mp4', hasAudio: true, url: d.url }], { via: r.via });
 }
 
 async function tt(p) {

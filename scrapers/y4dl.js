@@ -1,5 +1,6 @@
 // PASIYA API - YouTube Downloader using Y4DL
 import { HttpError, fetchT, param } from '../system/util.js';
+import * as apify from './ytapify.js';
 
 const BASE = 'https://www.y4dl.com/wp-json/ytc/v1';
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36';
@@ -74,7 +75,7 @@ function makeResult(data, id, format, quality) {
   };
 }
 
-async function download(p, format) {
+async function y4dlDownload(p, format) {
   const id = getVideoId(p.url);
   const quality = format === 'mp3' ? String(p.quality || '320') : String(p.quality || '720');
   if (format === 'mp4' && !QUALITIES.includes(Number(quality))) {
@@ -113,8 +114,32 @@ async function download(p, format) {
   };
 }
 
-export const ytmp3 = (p) => download(p, 'mp3');
-export const ytmp4 = (p) => download(p, 'mp4');
+// Backup: if Y4DL fails and APIFY_TOKEN is set, use Apify. Apify job ids are marked with "ap-".
+async function viaApify(p, env, format) {
+  const run = format === 'mp3' ? apify.ytmp3 : apify.ytmp4;
+  try {
+    return await run({ ...p, job: String(p.job || '').replace(/^ap-/, '') }, env);
+  } catch (e) {
+    if (e.status !== 202) throw e;
+    const job = /&job=([A-Za-z0-9]+)/.exec(e.message)?.[1];
+    return { platform: 'youtube', status: 'processing', job: `ap-${job}`,
+      retry: { url: `/api/${format === 'mp3' ? 'ytmp3' : 'ytmp4'}`, job: `ap-${job}` }, via: 'apify' };
+  }
+}
+
+async function download(p, format, env = {}) {
+  if (String(p.job || '').startsWith('ap-')) return viaApify(p, env, format);
+  try {
+    return await y4dlDownload(p, format);
+  } catch (e) {
+    if (e.status === 400 || p.job || !env.APIFY_TOKEN) throw e;
+    console.warn('Y4DL failed, using Apify:', e.message);
+    return viaApify(p, env, format);
+  }
+}
+
+export const ytmp3 = (p, env) => download(p, 'mp3', env);
+export const ytmp4 = (p, env) => download(p, 'mp4', env);
 export async function ytQuality(p) {
   const id = getVideoId(p.url);
   return {
@@ -124,7 +149,7 @@ export async function ytQuality(p) {
     via: 'y4dl'
   };
 }
-export const ytAny = (p) => p.type === 'audio' ? ytmp3(p) : ytmp4(p);
+export const ytAny = (p, env) => p.type === 'audio' ? ytmp3(p, env) : ytmp4(p, env);
 
 const URL_PARAM = param('url', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'YouTube video URL');
 const QUALITY_PARAM = param('quality', '720', 'Video quality: 144, 240, 360, 480, 720, 1080', false);
@@ -138,6 +163,6 @@ export default [
   {
     path: '/api/ytdl', category: 'Social', name: 'YouTube Downloader', cost: 1, noProbe: true,
     params: [URL_PARAM, param('type', 'video', 'video or audio', false), QUALITY_PARAM, JOB_PARAM, NODE_PARAM],
-    run: async (p) => p.type === 'audio' ? ytmp3(p) : p.type === 'video' ? ytmp4(p) : ytQuality(p)
+    run: async (p, env) => p.type === 'audio' ? ytmp3(p, env) : p.type === 'video' ? ytmp4(p, env) : ytQuality(p)
   }
 ];
