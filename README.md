@@ -1,3 +1,37 @@
+# Wena wenama deploy karana widiha (mulinma kiyawanna)
+
+Me project eke API + API dashboard witharai. Vercel ho Cloudflare deka magin ekak.
+
+1. Kalin thibba env variables okkoma danna.
+2. `OFC_ORIGIN=https://oyage-ofc-domain` danna (anthimata `/` nathuwa). Meka aniwaryayi.
+3. Firebase Console > Authentication > Settings > Authorized domains walata domain deka ma add karanna.
+4. `ADMIN`, coins, comments, music, theme okkoma kalin widiyatama me server eken wada karanawa.
+
+---
+
+# PASIYA SITE (ONE Cloudflare Worker = portfolio + API + tools)
+
+Everything is ONE site now (one repo, one deploy, one domain, one login, one theme):
+
+```
+/            portfolio              public/index.html
+/api         API dashboard          public/apisite/index.html  (+ /api/login, /api/register)
+/ai /qr /bot /music-admin           public/<name>/index.html
+/_pasiya/*   shared menu, footer, theme, animated background, AI shortcut (shell.js / shell.css / palette.css)
+/api/*       API endpoints          system/router.js (scrapers/, system/)
+/api/ai-chat /api/qr-upload /api/snow   site/*.js  (were Vercel functions, now part of the same Worker)
+/pastpapers  redirects to https://pastpaper-pro.vercel.app
+worker.js    entry point (routing)
+```
+
+Deploy: `npm install && npm run deploy` (Cloudflare). The Worker keeps the name `pasiya-api`, so your existing dashboard variables / secrets stay.
+Extra variables for the site functions (Cloudflare > Variables and Secrets): `GEMINI_API_KEY` (AI), optional `AI_MODEL`, `AI_MAX_TOKENS`, `AI_PASSCODE`, `SNOW_DB_URL`, `SNOW_DB_SECRET`.
+Vercel is not needed any more. Point your domain to this Worker (Workers > Settings > Domains) and delete the old Vercel project.
+A change in `public/_pasiya/shell.js|css` now applies to every page: there is only one copy.
+
+---
+(older API notes below)
+
 # PASIYA API (Cloudflare Workers + Static Assets)
 
 ```
@@ -94,7 +128,7 @@ Tests: `node test/run.mjs` (offline, mocked sites, no install needed).
 - **Admin fix:** `ADMIN_EMAIL` is trimmed, case-insensitive, accepts a comma list, ignores Gmail dots/+tags. Admin also needs a *verified* e-mail (Google login is always verified). `/api/config` shows `adminConfigured`.
 - **Pages:** `/login` (username or e-mail, Google) and `/register` (username, e-mail, confirm password, `SIGNUP_COINS` bonus). No GitHub, no Cloudflare check.
 - **Endpoints:** `scrapers/newsfeeds.js` (36 news sites + all-in-one), `search.js`, `utility.js`, `extras.js` (F-Droid APK, Internet Archive music, TikTok public avatar, Wikimedia live wallpapers, Web2Zip).
-- **Status:** the dashboard now has a **USERS** card (registered accounts, cached 60 s).
+- **Status:** one **USERS · REQUESTS 24H** card shows registered accounts (cached 60 s) and requests in the last 24 h. EDGE SERVER works on Cloudflare and Vercel.
 - Not built on purpose: WhatsApp channel reacts (spam / engagement faking), WhatsApp DP saver (privacy), pirated APK / MP3 sites.
 
 ## One login with the OFC site (Vercel)
@@ -113,3 +147,15 @@ Tests: `node test/run.mjs` (offline, mocked sites, no install needed).
 - **Login / Register were turning white:** an old "light" value (`pasiya_theme`) saved in the browser by the removed theme button was applied to these pages. They are now always dark, clear that old value, use `color-scheme: dark` and have a coloured fallback background if the animated one cannot load.
 - **Comments API (for the OFC site):** `GET /api/comments`, `POST /api/comments` (signed-in users, 250 chars, 1 per 15 s), `POST /api/comments/delete` (**admin only**). Stored in Firestore `comments` (server-side access only, `firestore.rules` unchanged). New file `system/comments.js`, `db.js` got `listOrdered` + `del`.
 - Tests: `node test/comments.mjs` (offline, mocked Firebase).
+
+## Vercel (also supported)
+Import the repo in Vercel: Framework = Other, no build command, Output Directory = `public` (already in vercel.json). Add the same variables in Vercel > Settings > Environment Variables
+(FIREBASE_PROJECT_ID, FIREBASE_WEB_API_KEY, FIREBASE_SERVICE_ACCOUNT_JSON, ADMIN_EMAIL, GEMINI_API_KEY, ...). `api/index.js` is the single function for every /api/* request.
+
+## YouTube downloads
+All YouTube download APIs use `scrapers/ytapify.js` (Apify actor `confidential_gnat/youtube-video-downloader`, paid per use). Set `APIFY_TOKEN` and redeploy.
+A slow download answers HTTP 202 with a job id: call again with the same parameters plus `&job=ID`. This replaces the older YouTube notes in this README.
+
+
+### CineSubz download-link behavior
+CineSubz movie pages expose quality-specific links (for example WEB-DL 480p, 720p and 1080p) through `/zt-links/` interstitial pages. The API preserves each quality and its original link separately. These are download-page links, not guaranteed direct media URLs: CineSubz currently requires browser JavaScript on these interstitials, so server-side direct resolution may correctly return that a public direct file URL is unavailable.

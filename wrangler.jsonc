@@ -10,7 +10,17 @@
     "directory": "./public",
     "binding": "ASSETS",
     "run_worker_first": [
-      "/api/*"
+      "/",
+      "/login",
+      "/register",
+      "/qr",
+      "/ai",
+      "/bot",
+      "/music-admin",
+      "/api",
+      "/api/*",
+      "/pastpapers",
+      "/pastpapers/*"
     ]
   },
   // IMPORTANT: keeps every variable you add in the Cloudflare dashboard (Settings > Variables and Secrets).

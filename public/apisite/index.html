@@ -132,7 +132,7 @@ input:focus{border-color:var(--primary)}
 .pop-head{display:flex;gap:12px;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:8px}.pop-head b{display:block;color:var(--head)}.pop-head small{color:var(--muted);font:12px var(--mono);overflow-wrap:anywhere}
 .av{display:grid;place-items:center;border-radius:50%;width:46px;height:46px;background:linear-gradient(135deg,#c2410c,#9a3412);color:#fff;font-weight:800;font-size:19px}
 .pop-item{display:flex;flex-direction:column;width:100%;text-align:left;padding:11px;border-radius:10px;border:0;background:transparent}.pop-item:hover{background:var(--surface2)}.pop-item small{color:var(--muted)}.pop-item.danger b{color:var(--bad)}
-.toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;transition:.2s;background:var(--surface2);border:1px solid var(--primary);color:var(--head);padding:12px 18px;border-radius:12px;z-index:90;max-width:90vw;font-size:13px;font-weight:600}.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast{position:fixed;z-index:99999;max-width:92vw;bottom:calc(120px + env(safe-area-inset-bottom));left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;transition:.2s;background:var(--surface2);border:1px solid var(--primary);color:var(--head);padding:12px 18px;border-radius:12px;z-index:90;max-width:90vw;font-size:13px;font-weight:600}.toast.on{opacity:1;transform:translate(-50%,0)}
 
 
 /* catalog (glass cards, category tabs) */
@@ -209,7 +209,7 @@ body{background:transparent!important}body::before{display:none}
 .card,.panel{background:color-mix(in srgb,var(--surface) 80%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-color:rgba(var(--a-rgb),.16)}
 .card:hover{border-color:rgba(var(--a-rgb),.38)}
 </style>
-<link rel="stylesheet" href="/palette.css"><link rel="stylesheet" href="/shell.css?v=20261127g"><script>try{var d=document.documentElement,L=localStorage,a=L.getItem("pasiya_accent")||L.getItem("pasiya_def_accent");d.dataset.accent=a||"blue";if(!a){var s=document.createElement("style");s.textContent="html.ps-wait body{opacity:0!important}";document.head.appendChild(s);d.classList.add("ps-wait");var f=function(){d.classList.remove("ps-wait")},c=window.AbortController?new AbortController():null,t=setTimeout(function(){f();c&&c.abort()},1500);fetch("/api/theme",{cache:"no-store",signal:c&&c.signal}).then(function(r){return r.json()}).then(function(j){if(j&&j.accent){d.dataset.accent=j.accent;try{L.setItem("pasiya_def_accent",j.accent)}catch(e){}}}).catch(function(){}).then(function(){clearTimeout(t);f()})}}catch(e){}</script><script>window.PS_ROLE="api"</script><script src="/shell.js?v=20261127g" defer></script><link rel="stylesheet" href="/fx.css"><link rel="stylesheet" href="/hero.css"><script src="/fx.js" defer></script></head>
+<link rel="stylesheet" href="/_pasiya/palette.css"><link rel="stylesheet" href="/_pasiya/shell.css?v=20261215b"><script>try{var d=document.documentElement,L=localStorage,a=L.getItem("pasiya_accent")||L.getItem("pasiya_def_accent");d.dataset.accent=a||"teal";if(!a){var s=document.createElement("style");s.textContent="html.ps-wait body{opacity:0!important}";document.head.appendChild(s);d.classList.add("ps-wait");var f=function(){d.classList.remove("ps-wait")},c=window.AbortController?new AbortController():null,t=setTimeout(function(){f();c&&c.abort()},1500);fetch("/api/theme",{cache:"no-store",signal:c&&c.signal}).then(function(r){return r.json()}).then(function(j){if(j&&j.accent){d.dataset.accent=j.accent;try{L.setItem("pasiya_def_accent",j.accent)}catch(e){}}}).catch(function(){}).then(function(){clearTimeout(t);f()})}}catch(e){}</script><script>window.PS_ROLE="api"</script><script src="/_pasiya/shell.js?v=20261215a" defer></script><link rel="stylesheet" href="/_pasiya/loader.css?v=20261213b"><link rel="stylesheet" href="/nexus-settings.css?v=5"><link rel="stylesheet" href="/nexus.css?v=5"><link rel="stylesheet" href="/apisite/fx.css"><link rel="stylesheet" href="/apisite/hero.css"><script src="/apisite/fx.js" defer></script><script src="/nexus.js?v=8" defer></script></head>
 <body>
 <div hidden id="legacyStubs" aria-hidden="true">
   <button id="themeBtn"></button><a id="regTop"></a><a id="loginTop"></a><button id="userBtn"></button><button id="menuBtn"></button><button id="menuClose"></button><div id="drawerBack"></div><div id="sideMenu"></div>
@@ -428,7 +428,7 @@ const IC = {
   layers: '<path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/>', chart: '<path d="M4 20V4M4 20h16M9 16v-5M14 16V8M19 16v-3"/>',
   bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>', shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>', users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.5 3.200-5.500 6.500-5.500s5.900 2 6.500 5.500M16 4.500a3.500 3.500 0 010 7M18.500 14.800c1.700.8 2.700 2.500 3 5.200"/>'
 };
-const CARDS = [['YOUR IP', 'globe', 't-cyan'], ['STATUS', 'pulse', 't-green'], ['PING', 'gauge', 't-red'], ['UPTIME', 'clock', 't-violet'], ['EDGE SERVER', 'server', 't-cyan'], ['DATABASE', 'db', 't-green'], ['API ENDPOINTS', 'layers', 't-cyan'], ['REQUESTS 24H', 'chart', 't-cyan'], ['AVG RESPONSE', 'bolt', 't-amber'], ['SUCCESS RATE', 'shield', 't-green'], ['USERS', 'users', 't-violet'], ['RAM', 'layers', 't-amber'], ['CPU', 'gauge', 't-red']];
+const CARDS = [['YOUR IP', 'globe', 't-cyan'], ['STATUS', 'pulse', 't-green'], ['PING', 'gauge', 't-red'], ['UPTIME', 'clock', 't-violet'], ['EDGE SERVER', 'server', 't-cyan'], ['DATABASE', 'db', 't-green'], ['API ENDPOINTS', 'layers', 't-cyan'], ['USERS · REQUESTS 24H', 'users', 't-cyan'], ['AVG RESPONSE', 'bolt', 't-amber'], ['SUCCESS RATE', 'shield', 't-green'], ['RAM', 'layers', 't-amber', 'ld11'], ['CPU', 'gauge', 't-red', 'ld12']];
 
 let toastT;
 const toast = (m) => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2000); };
@@ -465,7 +465,7 @@ if ('IntersectionObserver' in window) {
 // modals / popover
 const openModal = (id) => { $(id).hidden = false; document.body.style.overflow = 'hidden'; };
 const closeModals = () => { $$('.modal-back').forEach((m) => (m.hidden = true)); document.body.style.overflow = ''; };
-document.addEventListener('click', (e) => { if (e.target.closest('[data-close-modal]') || e.target.classList.contains('modal-back')) closeModals(); if (e.target.closest('[data-open-auth]')) { location.href = '/login'; return; } if (!e.target.closest('#userPop') && !e.target.closest('#userBtn')) $('#userPop').hidden = true; });
+document.addEventListener('click', (e) => { if (e.target.closest('[data-close-modal]') || e.target.classList.contains('modal-back')) closeModals(); if (e.target.closest('[data-open-auth]')) { location.href = '/api/login'; return; } if (!e.target.closest('#userPop') && !e.target.closest('#userBtn')) $('#userPop').hidden = true; });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeModals(); $('#userPop').hidden = true; drawer(false); } });
 $('#userBtn').onclick = (e) => { e.stopPropagation(); $('#userPop').hidden = !$('#userPop').hidden; };
 
@@ -476,13 +476,13 @@ function renderStatus(s) {
   const vals = s ? [
     [s.ip || '–', s.location || 'Your connection'], [s.status, s.status === 'Online' ? 'All systems operational' : 'Some services are slow'],
     [ping ? ping + ' ms' : '…', 'Browser to edge', bars], [fmtUptime(s.uptimeMs), 'Since platform start'],
-    [s.edge.colo || '–', [s.edge.network, s.edge.protocol].filter(Boolean).join(' · ')], [s.database.note, s.database.name],
-    [fmtNum(s.endpoints), `${s.categories} categories`], [fmtNum(s.requests24h), `${fmtNum(s.errors24h)} errors`],
-    [fmtNum(s.avgResponseMs) + ' ms', 'Last 24 hours'], [s.successRate + '%', 'API calls, last 24h'], [s.users == null ? '–' : fmtNum(s.users), 'Registered accounts'],
-    s.server && s.server.ramUsedMb != null ? [`${s.server.ramUsedMb} MB`, `of ${s.server.ramTotalMb} MB · ${s.server.ramPct}% used`] : ['Serverless', 'Memory auto-managed by Cloudflare'],
-    s.server && s.server.cpuPct != null ? [`${s.server.cpuPct}%`, `${s.server.cpuCores} cores · load ${s.server.load1}`] : ['Auto-scaled', 'Cloudflare edge · no fixed CPU']
+    [(s.edge && s.edge.colo) || (s.edge && s.edge.network) || 'Edge network', [s.edge && s.edge.colo ? s.edge.network : '', s.edge && s.edge.protocol].filter(Boolean).join(' · ') || 'Global CDN'], [s.database.note, s.database.name],
+    [fmtNum(s.endpoints), `${s.categories} categories`], [`${s.users == null ? '–' : fmtNum(s.users)} users · ${fmtNum(s.requests24h)} req`, `Registered accounts · ${fmtNum(s.errors24h)} errors in 24h`],
+    [fmtNum(s.avgResponseMs) + ' ms', 'Last 24 hours'], [s.successRate + '%', 'API calls, last 24h'],
+    s.server && s.server.ramUsedMb != null ? [`${s.server.ramUsedMb} MB`, `of ${s.server.ramTotalMb} MB · ${s.server.ramPct}% used${s.server.estimated ? ' (est.)' : ''}`] : ['Serverless', 'Memory auto-managed by Cloudflare'],
+    s.server && s.server.cpuPct != null ? [`${s.server.cpuPct}%`, `edge isolate · ${s.server.load1} req/s`] : ['Auto-scaled', 'Cloudflare edge · no fixed CPU']
   ] : CARDS.map(() => ['loading', '']);
-  $('#statusGrid').innerHTML = CARDS.map((c, i) => `<div class="card"><div class="k">${c[0]}</div><span class="ic ${c[2]}"><svg viewBox="0 0 24 24">${IC[c[1]]}</svg></span><div class="v ${s ? '' : 'sk'}"${i > 10 ? ` id="ld${i}v"` : ''}>${esc(vals[i][0])}</div>${vals[i][2] || ''}<div class="s"${i > 10 ? ` id="ld${i}s"` : ''}>${esc(vals[i][1])}</div></div>`).join('');
+  $('#statusGrid').innerHTML = CARDS.map((c, i) => `<div class="card"><div class="k">${c[0]}</div><span class="ic ${c[2]}"><svg viewBox="0 0 24 24">${IC[c[1]]}</svg></span><div class="v ${s ? '' : 'sk'}"${c[3] ? ` id="${c[3]}v"` : ''}>${esc(vals[i][0])}</div>${vals[i][2] || ''}<div class="s"${c[3] ? ` id="${c[3]}s"` : ''}>${esc(vals[i][1])}</div></div>`).join('');
   $('#livePulse').className = 'pulse' + (s && s.status !== 'Online' ? ' warn' : '');
 }
 async function measurePing() { const t = performance.now(); try { await fetch('/api/ping?_=' + Date.now(), { cache: 'no-store' }); S.pings.push(Math.round(performance.now() - t)); if (S.pings.length > 5) S.pings.shift(); } catch {} }
@@ -495,8 +495,8 @@ async function loadLive() {
     const d = await (await fetch('/api/load?_=' + Date.now(), { cache: 'no-store' })).json(), v = d.server;
     if (!v || v.ramUsedMb == null || v.cpuPct == null) return;
     const set = (id, t) => { const el = document.getElementById(id); if (el && el.textContent !== t) el.textContent = t; };
-    set('ld11v', `${v.ramUsedMb} MB`); set('ld11s', `of ${v.ramTotalMb} MB · ${v.ramPct}% used`);
-    set('ld12v', `${v.cpuPct}%`); set('ld12s', `${v.cpuCores} cores · load ${v.load1}`);
+    set('ld11v', `${v.ramUsedMb} MB`); set('ld11s', `of ${v.ramTotalMb} MB · ${v.ramPct}% used${v.estimated ? ' (est.)' : ''}`);
+    set('ld12v', `${v.cpuPct}%`); set('ld12s', `edge isolate · ${v.load1} req/s`);
     lastStatus.server = v;
   } catch { /* next tick retries */ } finally { loadBusy = false; }
 }
@@ -534,7 +534,7 @@ async function loadStatus() {
 }
 
 // explorer
-const CAT = { AI: ['AI Tools', '<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.500 9.500l4.700-1.800zM19 15l.8 2.200L22 18l-2.200.800L19 21l-.8-2.200L16 18l2.200-.800z"/>'], News: ['News', '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/>'], Tech: ['Tech', '<rect x="4" y="5" width="16" height="11" rx="2"/><path d="M8 20h8M12 16v4"/>'], Search: ['Search', '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>'], Utility: ['Utility', '<path d="M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9"/>'], Weather: ['Weather', '<path d="M7 18a4 4 0 010-8 5.500 5.500 0 0110.500 1.500A3.300 3.300 0 0117 18z"/>'], TV: ['TV', '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 21h8"/>'], Social: ['Social', '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.500"/><path d="M3 19c.5-3 3-5 6-5s5.500 2 6 5M16 14c3 0 4.500 2 5 5"/>'], Files: ['Files', '<path d="M6 3h8l4 4v14H6zM14 3v4h4"/>'] };
+const CAT = { Cartoons: ['Cartoons', '<rect x="3" y="5" width="18" height="13" rx="3"/><circle cx="9" cy="11" r="1"/><circle cx="15" cy="11" r="1"/><path d="M9 14.5c1.700 1.300 4.300 1.300 6 0M8 21h8"/>'], AI: ['AI Tools', '<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.500 9.500l4.700-1.800zM19 15l.8 2.200L22 18l-2.200.800L19 21l-.8-2.200L16 18l2.200-.800z"/>'], News: ['News', '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/>'], Tech: ['Tech', '<rect x="4" y="5" width="16" height="11" rx="2"/><path d="M8 20h8M12 16v4"/>'], Search: ['Search', '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>'], Utility: ['Utility', '<path d="M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9"/>'], Weather: ['Weather', '<path d="M7 18a4 4 0 010-8 5.500 5.500 0 0110.500 1.500A3.300 3.300 0 0117 18z"/>'], TV: ['TV', '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 21h8"/>'], Social: ['Social', '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.500"/><path d="M3 19c.5-3 3-5 6-5s5.500 2 6 5M16 14c3 0 4.500 2 5 5"/>'], Files: ['Files', '<path d="M6 3h8l4 4v14H6zM14 3v4h4"/>'] };
 const catName = (c) => (CAT[c] || [c])[0], catIcon = (c) => `<svg viewBox="0 0 24 24">${(CAT[c] || [0, '<circle cx="12" cy="12" r="8"/>'])[1]}</svg>`;
 function renderFilters() {
   const cats = ['All', ...new Set(S.catalog.map((a) => a.category))], n = (c) => (c === 'All' ? S.catalog.length : S.catalog.filter((a) => a.category === c).length);
@@ -677,7 +677,7 @@ function renderUser() {
   $('#claimMsg').textContent = !u ? 'Sign in to claim your reward.' : me?.lastDailyClaim === day ? 'Already claimed today. Come back tomorrow.' : 'Ready to claim.';
   if (!S.spinning) $('#spinMsg').textContent = !u ? 'Sign in to spin.' : spun ? 'Already spun today. Come back tomorrow.' : 'Your spin is ready.';
 }
-async function ensureKey() { try { const d = await authed('/api/keys/ensure', { method: 'POST', body: '{}' }); if (d.key) store.set('pasiya_key', d.key); if (d.created) toast('Your API key was created automatically'); } catch (e) { toast(e.message); } }
+async function ensureKey() { try { const d = await authed('/api/keys/ensure', { method: 'POST', body: '{}' }); if (d.key) store.set('pasiya_key', d.key); if (d.created) toast('Your API key was created automatically'); } catch (e) { toast('API key error: ' + e.message); } }
 async function refreshMe() { try { S.me = await authed('/api/me'); renderUser(); window.PS?.setMe?.({ ...S.me }); } catch {} }
 // live coins: the shared shell (/shell.js) polls the server and tells the dashboard when the balance changed
 document.addEventListener('ps:coins', (e) => { if (S.me && S.me.role !== 'admin') { S.me.coins = e.detail.coins; renderUser(); } });
@@ -688,18 +688,21 @@ const rowHtml = (a, b) => `<div class="rowi"><span>${esc(a)}</span><span>${b}</s
 async function refreshAll() {
   if (!S.user) return;
   try {
-    const [me, ks, us, ch] = await Promise.all([authed('/api/me'), authed('/api/keys'), authed('/api/usage'), authed('/api/coins/history')]);
+    let keyErr = '';
+    const settle = (pr, isKeys) => pr.then((v) => v, (e) => { if (isKeys) keyErr = e.message || 'unknown error'; return null; });
+    const [me, ks, us, ch] = await Promise.all([authed('/api/me'), settle(authed('/api/keys'), true), settle(authed('/api/usage')), settle(authed('/api/coins/history'))]);
     S.me = me; renderUser(); window.PS?.setMe?.({ ...me });
-    $('#keyList').innerHTML = (ks.keys || []).map((k) => `<div class="rowi"><span>${esc(k.label)} · <code data-mask="${esc(k.key || '')}">${esc(k.key ? k.key.slice(0, 12) + '••••••••••••' : k.prefix + '…')}</code></span><span class="btn-row">${k.key ? `<button class="btn sm" data-show="${esc(k.key)}">Show</button><button class="btn sm" data-copyk="${esc(k.key)}">Copy</button>` : ''}<button class="btn sm" data-rev="${esc(k.id)}">Revoke</button></span></div>`).join('') || '<div class="muted">No keys yet.</div>';
+    $('#keyList').innerHTML = !ks ? '<div class="muted">Could not load your keys: ' + esc(keyErr) + '</div><button class="btn sm" id="retryKeys">Try again</button>' : (ks.keys || []).map((k) => `<div class="rowi"><span>${esc(k.label)} · <code data-mask="${esc(k.key || '')}">${esc(k.key ? k.key.slice(0, 12) + '••••••••••••' : k.prefix + '…')}</code></span><span class="btn-row">${k.key ? `<button class="btn sm" data-show="${esc(k.key)}">Show</button><button class="btn sm" data-copyk="${esc(k.key)}">Copy</button>` : ''}<button class="btn sm" data-rev="${esc(k.id)}">Revoke</button></span></div>`).join('') || '<div class="muted">No keys yet.</div>';
+    if ($('#retryKeys')) $('#retryKeys').onclick = () => refreshAll();
     $$('[data-copyk]').forEach((b) => (b.onclick = () => copy(b.dataset.copyk, 'Key copied')));
     $$('[data-show]').forEach((b) => (b.onclick = () => { const c = b.closest('.rowi').querySelector('code'), shown = c.textContent === b.dataset.show; c.textContent = shown ? b.dataset.show.slice(0, 12) + '••••••••••••' : b.dataset.show; b.textContent = shown ? 'Show' : 'Hide'; }));
     $$('[data-rev]').forEach((b) => (b.onclick = async () => { if (!confirm('Revoke this key? Apps using it will stop working.')) return; try { await authed('/api/keys/revoke', { method: 'POST', body: JSON.stringify({ id: b.dataset.rev }) }); toast('Key revoked'); refreshAll(); } catch (e) { toast(e.message); } }));
-    $('#usageList').innerHTML = (us.items || []).map((x) => rowHtml(x.endpoint, `−${x.coins} · ${new Date(x.createdAt).toLocaleString()}`)).join('') || '<div class="muted">No paid calls yet.</div>';
-    $('#coinList').innerHTML = (ch.items || []).map((x) => rowHtml(x.reason, `${x.amount > 0 ? '+' : ''}${x.amount} → ${x.balance}`)).join('') || '<div class="muted">No coin changes yet.</div>';
+    $('#usageList').innerHTML = ((us && us.items) || []).map((x) => rowHtml(x.endpoint, `−${x.coins} · ${new Date(x.createdAt).toLocaleString()}`)).join('') || '<div class="muted">No paid calls yet.</div>';
+    $('#coinList').innerHTML = ((ch && ch.items) || []).map((x) => rowHtml(x.reason, `${x.amount > 0 ? '+' : ''}${x.amount} → ${x.balance}`)).join('') || '<div class="muted">No coin changes yet.</div>';
     if (me.role === 'admin') { loadFeatures(); loadAdminMusic(); loadAdminTheme(); loadAnalytics(); try { const o = await authed('/api/admin/overview'); $('#adminOverview').textContent = `Registered users: ${o.users}. Give coins to any registered user by their email.`; if (document.activeElement !== $('#setDaily')) $('#setDaily').value = o.dailyCoins; if (document.activeElement !== $('#setSpin')) $('#setSpin').value = o.spinMax; } catch {} }
-  } catch (e) { toast(e.message); }
+  } catch (e) { toast(e.message); if ($('#keyList')) $('#keyList').innerHTML = '<div class="muted">Server error: ' + esc(e.message) + '</div><button class="btn sm" id="retryKeys">Try again</button>'; if ($('#retryKeys')) $('#retryKeys').onclick = () => refreshAll(); }
 }
-$('#newKey').onclick = async () => { try { const d = await authed('/api/keys', { method: 'POST', body: '{}' }); showKey(d.key); refreshAll(); } catch (e) { toast(e.message); } };
+$('#newKey').onclick = async () => { try { const d = await authed('/api/keys', { method: 'POST', body: '{}' }); showKey(d.key); refreshAll(); } catch (e) { toast('Could not create key: ' + e.message); } };
 $('#claimBtn').onclick = async () => { try { const d = await authed('/api/daily-claim', { method: 'POST', body: '{}' }); toast(d.message); await refreshAll(); } catch (e) { $('#claimMsg').textContent = e.message; } };
 $('#spinBtn').onclick = async () => {
   const b = $('#spinBtn'); b.disabled = true;
@@ -795,11 +798,11 @@ $('#hcRun').onclick = async () => {
 };
 
 // ---- admin: default theme colour (what new visitors see first) ----
-const TH = { list: [['blue', '#3b9cf5'], ['purple', '#a371f7'], ['green', '#14c78a'], ['amber', '#f5a524'], ['red', '#f04b5b'], ['pink', '#ec4899'], ['cyan', '#22d3ee'], ['lime', '#84cc16']], cur: 'blue' };
+const TH = { list: [['teal', '#12a5c7'], ['blue', '#3b9cf5'], ['purple', '#a371f7'], ['green', '#14c78a'], ['amber', '#f5a524'], ['red', '#f04b5b'], ['pink', '#ec4899'], ['cyan', '#22d3ee'], ['lime', '#84cc16']], cur: 'teal' };
 function renderThemeDots() {
   $('#themeDots').innerHTML = TH.list.map(([id, c]) => `<button type="button" class="ps-dot${id === TH.cur ? ' on' : ''}" data-tdef="${id}" style="--c:${c};width:34px;height:34px" aria-label="${id}" title="${id}"></button>`).join('');
 }
-async function loadAdminTheme() { try { TH.cur = (await (await fetch('/api/theme', { cache: 'no-store' })).json()).accent || 'blue'; } catch {} renderThemeDots(); }
+async function loadAdminTheme() { try { TH.cur = (await (await fetch('/api/theme', { cache: 'no-store' })).json()).accent || 'teal'; } catch {} renderThemeDots(); }
 $('#themeDots').onclick = async (e) => {
   const id = e.target.dataset?.tdef; if (!id) return;
   try { await authed('/api/admin/theme', { method: 'POST', body: JSON.stringify({ accent: id }) }); TH.cur = id; renderThemeDots(); $('#themeMsg').textContent = `Default theme: ${id}. New visitors will see it first.`; window.PS?.applyDefaultAccent?.(id); } catch (err) { $('#themeMsg').textContent = err.message; }
@@ -835,7 +838,7 @@ function loadMusic() { try { return window.PS?.music?.reload(); } catch {} }
 (() => { const h = location.hash.slice(1); if (!h) return; let n = 0; const t = setInterval(() => { const el = document.getElementById(h); if ((el && !el.hidden && el.offsetHeight) || ++n > 20) { clearInterval(t); if (el && !el.hidden) go(h); } }, 400); })();
 renderStatus(null); renderUser(); loadCatalog(); loadStatus(); initAuth();
 setInterval(loadStatus, 30000);
-setInterval(loadLive, 5000);
+setInterval(loadLive, 10000);
 setInterval(() => { if (!document.hidden) loadCatalog(); }, 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { loadStatus(); loadCatalog(); } });
 </script>

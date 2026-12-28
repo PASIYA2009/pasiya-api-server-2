@@ -3,7 +3,7 @@ import { HttpError, json, CORS, SITE, CREATOR, stamp } from './util.js';
 import { serve, endpointHealth } from './gateway.js';
 import { account } from './account.js';
 import { comments } from './comments.js';
-import { status, serverLoad } from './status.js';
+import { status, serverLoad, recordRequest } from './status.js';
 import { ENDPOINTS, listCatalog } from './registry.js';
 import { getFlags } from './flags.js';
 
@@ -33,11 +33,12 @@ async function route(req, env) {
 
 export default {
   async fetch(req, env = (typeof process !== 'undefined' ? process.env : {})) {
+    const t0 = Date.now();
     try { return await route(req, env); }
     catch (e) {
       const status = e instanceof HttpError ? e.status : 500;
       if (!(e instanceof HttpError)) console.error(e?.stack || e);
       return json({ success: false, error: e instanceof HttpError ? e.message : 'Unexpected error.' }, status);
-    }
+    } finally { recordRequest(Date.now() - t0); }
   }
 };

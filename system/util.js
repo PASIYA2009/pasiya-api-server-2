@@ -1,6 +1,6 @@
 // Shared helpers for the whole project (system + scrapers). Dependency-free.
 export class HttpError extends Error {
-  constructor(status, message) { super(message); this.status = status; }
+  constructor(status, message, extra) { super(message); this.status = status; this.extra = extra; }
 }
 
 export const CREATOR = 'Pasidu Eshan';
@@ -51,6 +51,7 @@ export async function fetchT(url, opts = {}, ms = 12000) {
 // Fresh copy lives `ttlSec`. If the 3rd-party site is down, the last good copy (up to 7 days) is served instead.
 const mem = new Map();
 const MEM_MAX = 300;
+export const cacheSize = () => mem.size;
 const STALE_MS = 7 * 86400_000;
 export async function cached(key, ttlSec, fn) {
   const now = Date.now();

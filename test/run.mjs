@@ -47,6 +47,8 @@ globalThis.fetch = async (input, init = {}) => {
     if (m === 'PATCH') { db.set(decodeURIComponent(path.slice(1)), body.fields); return j({}); }
     if (m === 'POST') { const id = 'auto' + db.size; db.set(path.slice(1) + '/' + id, body.fields); return j({ name: 'x/' + id }); }
   }
+  if (url.includes('api.apify.com/v2/acts/confidential_gnat')) return j({ data: { id: 'run12345678', status: 'SUCCEEDED', defaultDatasetId: init.body.includes('"mp3"') ? 'a' : 'v' } });
+  if (url.includes('api.apify.com/v2/datasets/')) { const a = url.includes('/datasets/a/'); return j([{ videoId: 'dQw4w9WgXcQ', title: 'YT', downloadUrl: a ? 'https://ytm/128' : 'https://ytm/720' }]); }
   if (url.includes('scraper.example')) { SCRAPER_CALLS.push({ url, key: init.headers?.['x-api-key'], body: init.body }); return j({ success: true, platform: 'youtube', download: { filename: 'v.mp4', url: 'https://scraper.example/dl/tok', type: 'video', expiresInSec: 600 } }); }
   if (url.includes('drive.usercontent.google.com')) {
     if (url.includes('id=PRIVATEFILE')) return new Response('<html>Sign in accounts.google.com</html>', { headers: { 'content-type': 'text/html' } });
@@ -118,6 +120,8 @@ globalThis.fetch = async (input, init = {}) => {
   if (url.includes('cinesubz.net/?s=')) return new Response('<html><a href="https://cinesubz.net/avatar-2026/"><img src="https://img.test/avatar.jpg"><h2>Avatar 2026</h2></a><a href="https://cinesubz.net/dune-2/">Dune 2</a></html>', { headers: { 'content-type': 'text/html' } });
   if (url.includes('cinesubz.net/avatar-2026')) return new Response('<html><head><title>Avatar 2026 - CineSubz</title><meta property="og:title" content="Avatar 2026"><meta property="og:image" content="https://img.test/poster.jpg"><meta property="og:description" content="Sci-fi movie synopsis"></head><body><a href="https://cinesubz.net/links/avatar-720p/">Download 720p</a><a href="https://cinesubz.net/links/avatar-1080p/">Download 1080p</a></body></html>');
   if (url.includes('cinesubz.net/links/avatar-720p')) return new Response('<html><title>Avatar 720p links</title><a href="https://files.example.test/avatar-720p.mkv">Download MKV</a><a href="https://files.example.test/avatar-720p.mkv">Mirror</a></html>');
+  if (url.includes('cinesubz.net/movies/avatar-fire-and-ash-2025-sinhala-subtitles')) return new Response('<html><head><title>Avatar Fire and Ash</title><meta property="og:title" content="Avatar: Fire and Ash"><meta property="og:description" content="Test movie"></head><body><div><a href="https://cinesubz.net/zt-links/480test/">Direct &amp; Telegram Download Links WEB-DL 480p • 2.3 GB • English</a></div><div><a href="https://cinesubz.net/zt-links/720test/">Direct &amp; Telegram Download Links WEB-DL 720p • 3.8 GB • English</a></div><div><a href="https://cinesubz.net/zt-links/1080test/">Direct &amp; Telegram Download Links WEB-DL 1080p • 7.2 GB • English</a></div></body></html>');
+  if (url.includes('cinesubz.net/zt-links/')) return new Response('<html><title>Please Enable JavaScript to Download</title><body><p>Please Enable JavaScript to Download!</p><a href="https://google.com">Click Here</a></body></html>');
   throw new Error('unmocked fetch ' + url);
 };
 
@@ -192,11 +196,11 @@ r = await call('/api/me/coins'); ok('live coin endpoint needs login', r.s === 40
 for (let i = 0; i < 12; i++) await call(`/api/ai/gemini?apikey=${KEY}&prompt=hi`, {}, user2);
 r = await call(`/api/ai/gemini?apikey=${KEY}&prompt=hi`, {}, user2); ok('out of coins -> 402', r.s === 402, r);
 
-r = await call('/api/status', { headers: { 'x-forwarded-for': '1.2.3.4', 'x-vercel-id': 'sin1::abc' } }); ok('status shape', r.b.status === 'Online' && r.b.database.ok && r.b.requests24h > 5 && r.b.endpoints === 128 && r.b.categories === 10, r.b);
-r = await call('/api/catalog'); ok('catalog lists the public APIs', r.b.apis.length === 128, r.b.apis.length);
-r = await call('/api/catalog', {}, { ...env, SCRAPER_URL: 'https://s' }); ok('catalog same w/ SCRAPER_URL', r.b.apis.length === 128, r.b.apis.length);
-r = await call('/api/catalog', {}, { ...env, APIFY_TOKEN: 'x', TAVILY_API_KEY: 'x' }); ok('social (Apify) + Tavily APIs appear only when their key is set', r.b.apis.length === 128 + 1 && r.b.apis.some((a) => a.path === '/api/social/tiktok/profile'), r.b.apis.length);
-r = await call('/api/load'); ok('Cloudflare load metrics unavailable by platform design', r.s === 200 && r.b.server.ramUsedMb === null && r.b.server.cpuPct === null, r.b);
+r = await call('/api/status', { headers: { 'x-forwarded-for': '1.2.3.4', 'x-vercel-id': 'sin1::abc' } }); ok('status shape', r.b.status === 'Online' && r.b.database.ok && r.b.requests24h > 5 && r.b.endpoints === 145 && r.b.categories === 12, r.b);
+r = await call('/api/catalog'); ok('catalog lists the public APIs', r.b.apis.length === 145, r.b.apis.length);
+r = await call('/api/catalog', {}, { ...env, SCRAPER_URL: 'https://s' }); ok('catalog same w/ SCRAPER_URL', r.b.apis.length === 145, r.b.apis.length);
+r = await call('/api/catalog', {}, { ...env, APIFY_TOKEN: 'x', TAVILY_API_KEY: 'x' }); ok('social (Apify) + Tavily APIs appear only when their key is set', r.b.apis.length === 145 + 1 && r.b.apis.some((a) => a.path === '/api/social/tiktok/profile'), r.b.apis.length);
+r = await call('/api/load'); ok('load card returns per-isolate RAM + CPU numbers', r.s === 200 && typeof r.b.server.ramUsedMb === 'number' && typeof r.b.server.cpuPct === 'number', r.b);
 r = await call('/api/daily-claim', { method: 'POST', ...auth }, user2); ok('daily claim', r.s === 200, r);
 r = await call('/api/daily-claim', { method: 'POST', ...auth }, user2); ok('daily claim twice 409', r.s === 409, r);
 r = await call('/api/spin', { method: 'POST', ...auth }, user2); ok('spin awards coins', r.s === 200 && [10,25,50,100,250].includes(r.b.reward) && r.b.index >= 0 && r.b.index < 5, r);
@@ -206,7 +210,7 @@ r = await call('/api/spin', { method: 'POST', ...auth }, user2); ok('spin twice 
 const fast = { ...env, RATE_LIMIT_PER_MIN: '1000' };
 const user3 = { ...user2, SCRAPER_URL: 'https://scraper.example', SCRAPER_SHARED_SECRET: 'sh-secret' };
 r = await call('/api/me', auth, user3); const cBefore = r.b.coins;
-r = await call(`/api/scraper/youtube/download?apikey=${KEY}&url=${encodeURIComponent('https://www.youtube.com/watch?v=v1')}&rightsConfirmed=true&type=audio`, {}, user3);
+r = await call(`/api/scraper/tiktok/download?apikey=${KEY}&url=${encodeURIComponent('https://www.tiktok.com/@u/video/1')}&rightsConfirmed=true&type=audio`, {}, user3);
 ok('download forwarded to the Node service', r.s === 200 && r.b.result.download.url === 'https://scraper.example/dl/tok', r);
 ok('forward used the shared secret + sent the options', SCRAPER_CALLS.at(-1)?.key === 'sh-secret' && JSON.parse(SCRAPER_CALLS.at(-1).body).rightsConfirmed === 'true' && JSON.parse(SCRAPER_CALLS.at(-1).body).type === 'audio', SCRAPER_CALLS.at(-1));
 r = await call('/api/me', auth, user3); ok('download costs 2 coins', r.b.coins === cBefore - 2, { cBefore, now: r.b.coins });
@@ -224,22 +228,24 @@ ok('news article (title, image, short excerpt)', r.s === 200 && r.b.result.artic
 r = await call(`/api/news/article?apikey=${KEY}&url=${encodeURIComponent('https://evil.example/news/1')}`, {}, fast); ok('news article other host -> 400', r.s === 400, r);
 r = await call(`/api/news/article?apikey=${KEY}&url=${encodeURIComponent('https://adaderana.lk.evil.com/news/1')}`, {}, fast); ok('news article lookalike host -> 400', r.s === 400, r);
 
-const D = (site, u, extra = '') => call(`/api/scraper/${site}/download?apikey=${KEY}&rightsConfirmed=true&url=${encodeURIComponent(u)}${extra}`, {}, fast);
+const D = (site, u, extra = '') => call(`/api/scraper/${site}/download?apikey=${KEY}&rightsConfirmed=true&url=${encodeURIComponent(u)}${extra}`, {}, site === 'youtube' ? { ...fast, APIFY_TOKEN: 't' } : fast);
 r = await D('tiktok', 'https://www.tiktok.com/@u/video/1'); ok('keyless tiktok download (HD)', r.s === 200 && r.b.result.download.url === 'https://cdn/tt_hd.mp4' && r.b.result.download.filename === 'tt vid.mp4', r);
 r = await D('tiktok', 'https://www.tiktok.com/@u/video/1', '&type=audio'); ok('keyless tiktok audio', r.s === 200 && r.b.result.download.url === 'https://www.tikwm.com/music/a.mp3' && r.b.result.download.ext === 'mp3', r);
 r = await D('tiktok', 'https://www.tiktok.com/@u/video/bad'); ok('tiktok lookup refused -> 404', r.s === 404, r);
 r = await D('facebook', 'https://www.facebook.com/watch/?v=123'); ok('keyless facebook download (og:video)', r.s === 200 && r.b.result.download.url === 'https://cdn/fb.mp4', r);
 r = await D('instagram', 'https://www.instagram.com/reel/abc/'); ok('instagram login wall -> 404', r.s === 404, r);
-r = await D('youtube', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'); ok('keyless youtube video (skips ciphered format)', r.s === 200 && r.b.result.download.url === 'https://gv/18' && r.b.result.download.title === 'Rick Roll', r);
-r = await D('youtube', 'https://youtu.be/dQw4w9WgXcQ', '&type=audio'); ok('keyless youtube audio', r.s === 200 && r.b.result.download.url === 'https://gv/140' && r.b.result.download.filesize === 999, r);
-r = await D('youtube', 'https://www.youtube.com/watch?v=LOGINNEEDED'); ok('youtube sign-in restriction -> clear 503', r.s === 503 && /requires sign-in/.test(r.b.error), r);
+r = await D('youtube', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'); ok('youtube download = apify (video)', r.s === 200 && r.b.result.download.url === 'https://ytm/720', r);
+r = await D('youtube', 'https://youtu.be/dQw4w9WgXcQ', '&type=audio'); ok('youtube download = apify (audio)', r.s === 200 && r.b.result.download.url === 'https://ytm/128', r);
+// (sign-in restriction test removed: the old YouTube player source is no longer used for downloads)
 r = await D('youtube', 'https://evil.example/watch?v=dQw4w9WgXcQ'); ok('download wrong host -> 400', r.s === 400, r);
 for (const dead of ['sinhalasub/search', 'sinhalasub/details', 'sinhalasub/direct']) { r = await call(`/api/scraper/${dead}?apikey=${KEY}&query=x`, {}, user3); ok(`legacy removed: ${dead} -> 404`, r.s === 404, r); }
 r = await call(`/api/cinesubz/search?q=Avatar&apikey=${KEY}`); ok('CineSubz search returns movie results', r.s === 200 && r.b.result.count === 2 && r.b.result.results[0].title === 'Avatar 2026', r);
 r = await call(`/api/cinesubz/details?url=${encodeURIComponent('https://cinesubz.net/avatar-2026/')}&apikey=${KEY}`); ok('CineSubz details returns metadata + link pages', r.s === 200 && r.b.result.result.title === 'Avatar 2026' && r.b.result.result.poster === 'https://img.test/poster.jpg' && r.b.result.result.downloadLinks.length === 2 && r.b.result.result.links.length === 2 && r.b.result.result.downloadLinkCount === 2, r);
 r = await call(`/api/cinesubz/download?url=${encodeURIComponent('https://cinesubz.net/links/avatar-720p/')}&apikey=${KEY}`); ok('CineSubz download lists public file links', r.s === 200 && r.b.result.result.isDirect === true && r.b.result.result.directDownload === 'https://files.example.test/avatar-720p.mkv' && r.b.result.result.downloadUrl === 'https://files.example.test/avatar-720p.mkv', r);
+r = await call(`/api/cinesubz/dl-drive-server?url=${encodeURIComponent('https://cinesubz.net/movies/avatar-fire-and-ash-2025-sinhala-subtitles/')}&apikey=${KEY}`); ok('CineSubz server options preserve each quality and size', r.s === 200 && r.b.result.count === 0 && r.b.result.downloadPageCount === 3 && r.b.result.downloadPages.map(x => x.quality).join(',') === '480P,720P,1080P' && r.b.result.downloadPages.map(x => x.size).join(',') === '2.3 GB,3.8 GB,7.2 GB', r);
+r = await call(`/api/cinesubz/direct-download?url=${encodeURIComponent('https://cinesubz.net/movies/avatar-fire-and-ash-2025-sinhala-subtitles/')}&apikey=${KEY}`); ok('CineSubz direct resolver never labels JS gate pages as files and keeps qualities separate', r.s === 200 && r.b.result.count === 3 && r.b.result.directCount === 0 && r.b.result.results.every(x => !x.isDirect && x.status === 'requires-browser') && r.b.result.results.map(x => x.quality).join(',') === '480P,720P,1080P', r);
 r = await call(`/api/cinesubz/details?url=${encodeURIComponent('https://evil.example/avatar/')}&apikey=${KEY}`); ok('CineSubz rejects unrelated host', r.s === 400, r);
-r = await call('/api/catalog'); ok('catalog includes CineSubz API endpoints', JSON.stringify(r.b).includes('/api/cinesubz/search') && JSON.stringify(r.b).includes('/api/cinesubz/details') && JSON.stringify(r.b).includes('/api/cinesubz/download'), 'missing');
+r = await call('/api/catalog'); ok('catalog includes all 10 CineSubz API endpoints', ['/api/cinesubz/search','/api/cinesubz/movie-details','/api/cinesubz/genre','/api/cinesubz/latest','/api/cinesubz/tvshow-search','/api/cinesubz/tvshow-info','/api/cinesubz/episode','/api/cinesubz/dl-drive-server','/api/cinesubz/direct-download','/api/cinesubz/dl-drive-to-direct'].every((p) => r.b.apis.some((a) => a.path === p)), 'missing');
 r = await call('/api/admin/overview', auth); ok('admin overview', r.s === 200 || r.s === 503, r); // count aggregation not mocked
 r = await call('/api/admin/overview', auth, user2); ok('non-admin blocked from admin 403', r.s === 403, r);
 // Analytics counters are stored in hourly stats docs and only visible to admins.
@@ -373,7 +379,7 @@ r = await call('/api/config'); ok('config', r.b.signupCoins === 10 && r.b.adminC
   r = await G('/api/thenux-ai?prompt=hi'); ok('thenux-ai route is gone (404)', r.s === 404, r);
   r = await G('/api/video/hd?url=' + encodeURIComponent('https://youtu.be/dQw4w9WgXcQ')); ok('hd youtube works without rightsConfirmed', r.s === 200, r);
   r = await G('/api/video/hd?url=' + encodeURIComponent('https://www.facebook.com/watch/?v=123')); ok('hd facebook still needs rightsConfirmed', r.s === 400, r);
-  r = await G('/api/video/hd?rightsConfirmed=true&url=' + encodeURIComponent('https://youtu.be/dQw4w9WgXcQ')); ok('hd youtube: best link + whatsapp tip + audio', r.s === 200 && r.b.result.best.url === 'https://gv/18' && /DOCUMENT/.test(r.b.result.whatsappTip) && r.b.result.bestAudio?.url === 'https://gv/140', r);
+  r = await G('/api/video/hd?rightsConfirmed=true&url=' + encodeURIComponent('https://youtu.be/dQw4w9WgXcQ')); ok('hd youtube: best link + whatsapp tip + audio', r.s === 200 && r.b.result.best.url === 'https://ytm/720' && /DOCUMENT/.test(r.b.result.whatsappTip) && r.b.result.bestAudio?.url === 'https://ytm/128', r);
   r = await G('/api/video/hd?rightsConfirmed=true&url=' + encodeURIComponent('https://www.facebook.com/watch/?v=123')); ok('hd facebook falls back to public file', r.s === 200 && r.b.result.best.url === 'https://cdn/fb.mp4', r);
   r = await G('/api/video/hd?rightsConfirmed=true&url=' + encodeURIComponent('https://x.com/user/status/1234567')); ok('hd twitter picks highest quality', r.s === 200 && r.b.result.best.quality === '1280p', r);
   r = await G('/api/video/hd?rightsConfirmed=true&url=' + encodeURIComponent('https://evil.example/v')); ok('hd rejects unsupported site', r.s === 400, r);

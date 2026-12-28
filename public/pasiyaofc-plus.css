@@ -1,0 +1,101 @@
+/* Extra polish layer - pasiyaofc.css ekata uda load wenawa */
+/* page background is the shared animated canvas (shell.js); the portfolio only keeps a very soft grid on top */
+body{background:transparent}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.35;
+  background-image:linear-gradient(rgba(var(--a-rgb),.04) 1px,transparent 1px),linear-gradient(90deg,rgba(var(--a-rgb),.04) 1px,transparent 1px);
+  background-size:46px 46px;-webkit-mask-image:radial-gradient(ellipse at 50% 20%,#000 0,transparent 70%);mask-image:radial-gradient(ellipse at 50% 20%,#000 0,transparent 70%)}
+.container{padding-top:48px!important}
+.profile{min-height:calc(100vh - var(--psb-h,60px) - 90px)!important}
+
+/* readability (tiny text wadi kala) */
+.top-time{font-size:12px}.status-pill{font-size:11px}.scroll-hint{font-size:12px}
+.link-card small,.about-card small,.side-menu-head small{font-size:10px}
+.skill b{font-size:13px}.skill small{font-size:10px}.about-card p,.section-subtitle{font-size:13px}
+.link-card span:nth-child(2){font-size:15px}
+.section-heading h2{font-size:19px}
+.section-heading h2:before{content:"";display:inline-block;width:8px;height:8px;margin-right:9px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green)}
+
+/* hero */
+.photo-wrap{box-shadow:0 0 60px rgba(var(--a-rgb),.25),0 0 120px rgba(var(--b-rgb),.08)}
+.status-pill{backdrop-filter:blur(10px)}
+.scroll-hint{padding:10px 16px;border:1px solid rgba(var(--a-rgb),.14);border-radius:999px;background:rgba(255,255,255,.02);transition:.25s}
+.scroll-hint:hover{border-color:rgba(var(--a-rgb),.5);color:#fff}
+
+/* cards: spotlight + stagger */
+.link-card,.skill,.about-card{position:relative;overflow:hidden}
+.link-card:before,.skill:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;
+  background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(var(--a-rgb),.14),transparent 65%)}
+.link-card:hover:before,.skill:hover:before{opacity:1}
+.link-card>*,.skill>*{position:relative}
+.link-card:hover .arrow{transform:translate(3px,-3px);color:var(--cyan)}
+.arrow{transition:.25s}
+.link-card:hover .icon{box-shadow:0 0 18px rgba(var(--a-rgb),.25)}
+/* card reveal-on-scroll lives in /pasiya-fx.css + /pasiya-fx.js */
+
+/* featured API card */
+.link-card.featured{grid-template-columns:56px 1fr 24px;min-height:86px;border:1px solid transparent;
+  background:linear-gradient(#07141a,#07141a) padding-box,linear-gradient(120deg,var(--cyan),var(--green),#347cff,var(--cyan)) border-box;background-size:auto,300% 300%;animation:borderflow 6s linear infinite;box-shadow:0 0 40px rgba(var(--a-rgb),.1)}
+@keyframes borderflow{to{background-position:0 0,300% 0}}
+.link-card.featured .icon{width:46px;height:46px;font-size:19px;color:var(--on-a);background:linear-gradient(135deg,var(--cyan),var(--green))}
+.badge{display:inline-block;margin-left:8px;padding:3px 8px;border-radius:999px;font-size:9px;font-weight:800;letter-spacing:1px;vertical-align:middle;color:var(--on-a);background:linear-gradient(90deg,var(--cyan),var(--green))}
+.link-card.soon{opacity:.55;cursor:not-allowed}
+.link-card.soon .badge{background:rgba(255,255,255,.1);color:#b4bfd8}
+.link-card.soon:hover{transform:none;border-color:var(--border);box-shadow:none}
+
+/* skills + comments */
+.skill>i{filter:drop-shadow(0 0 8px currentColor)}
+.comment-box{box-shadow:0 20px 50px rgba(0,0,0,.25)}
+#commentBtn{transition:.25s;box-shadow:0 8px 22px rgba(var(--a-rgb),.18)}
+#commentBtn:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.comment{transition:.25s}.comment:hover{border-color:rgba(var(--a-rgb),.25)}
+.comments-list:empty:after{content:"No comments yet. Be the first!";text-align:center;color:#56666f;font-size:12px;padding:14px}
+
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px;border-radius:8px}
+@media(max-width:650px){.link-card span:nth-child(2){font-size:14px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.reveal,.link-grid .link-card,.skills .skill{opacity:1!important;transform:none!important}}
+
+/* profile logo follows the chosen colour (hue shift per accent, see --logo-hue in _pasiya/palette.css) */
+.profile-photo{filter:hue-rotate(var(--logo-hue,0deg));transition:filter .45s ease}
+
+/* =========================================================================
+   v6: portfolio buttons as proper cards (icon on top, title, arrow in the corner)
+   ========================================================================= */
+.link-grid{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))!important;gap:14px!important}
+@media(max-width:600px){.link-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}}
+.link-card{position:relative;display:flex!important;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:22px;min-height:148px!important;padding:18px!important;border-radius:22px!important;
+  border:1px solid rgba(var(--a-rgb),.2)!important;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.015) 60%,rgba(var(--a-rgb),.06))!important;
+  box-shadow:0 14px 36px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.06)!important}
+.link-card:hover{transform:translateY(-6px)!important;border-color:rgba(var(--a-rgb),.55)!important;box-shadow:0 22px 48px rgba(0,0,0,.34),0 0 30px rgba(var(--a-rgb),.16)!important}
+.link-card .icon{width:50px!important;height:50px!important;border-radius:16px!important;display:grid;place-items:center;font-size:20px!important;color:var(--a);
+  background:linear-gradient(135deg,rgba(var(--a-rgb),.3),rgba(var(--a-rgb),.08))!important;border:1px solid rgba(var(--a-rgb),.38)!important;box-shadow:0 8px 22px rgba(var(--a-rgb),.18)}
+.link-card>span:nth-child(2){display:block;font-size:16px!important;font-weight:800!important;line-height:1.25;letter-spacing:-.01em}
+.link-card small{display:block;margin-bottom:5px;font-size:10px!important;font-weight:800;letter-spacing:.16em!important;color:var(--a)!important;opacity:.85}
+.link-card .arrow{position:absolute;top:16px;right:16px;width:34px;height:34px;display:grid!important;place-items:center;border-radius:50%;font-size:15px!important;color:var(--text);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);transition:.25s}
+.link-card:hover .arrow{background:var(--a);color:var(--on-a)!important;border-color:transparent;transform:translate(2px,-2px)!important}
+.link-card .badge{margin-left:6px;vertical-align:middle}
+.link-card.wide{grid-column:1/-1!important;flex-direction:row;align-items:center;gap:16px;min-height:104px!important;padding-right:62px!important;
+  background:linear-gradient(120deg,rgba(var(--a-rgb),.22),rgba(255,255,255,.03) 65%)!important}
+.link-card.wide .arrow{top:50%;margin-top:-17px}
+.link-card.featured .icon{color:var(--on-a)!important;background:linear-gradient(135deg,var(--a),var(--b))!important}
+@media(max-width:600px){.link-card{min-height:136px!important;padding:15px!important;gap:16px}.link-card>span:nth-child(2){font-size:15px!important}.link-card.wide{min-height:96px!important}}
+/* hero button as a pill card-button */
+.scroll-hint{display:inline-flex!important;align-items:center;gap:10px;padding:12px 22px;border-radius:999px;font-size:13px!important;font-weight:700;color:var(--text)!important;border:1px solid rgba(var(--a-rgb),.42);background:rgba(var(--a-rgb),.12);backdrop-filter:blur(10px);text-decoration:none}
+.scroll-hint:hover{background:rgba(var(--a-rgb),.22);transform:translateY(-2px)}
+
+/* ---- v6.1: shared comments (account based, admin can delete) ---- */
+.comment-as{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-bottom:12px;font-size:13px;color:#b7c4ca}
+.comment-as b{color:var(--cyan)}
+.comment-login{display:inline-flex;align-items:center;min-height:34px;padding:0 14px;border-radius:10px;border:1px solid rgba(var(--a-rgb),.45);background:rgba(var(--a-rgb),.12);color:var(--text);font-weight:700;font-size:12px;text-decoration:none;transition:.2s}
+.comment-login:hover{border-color:var(--a);transform:translateY(-1px)}
+.comment-login.alt{background:transparent;border-color:rgba(255,255,255,.14)}
+.comment-box.locked textarea,.comment-box.locked .comment-footer{display:none}
+.comment-box.locked .comment-as{margin-bottom:0}
+.comment-msg{min-height:18px;margin-top:10px;font-size:12px;color:#8b97b3}
+.comment-msg.good{color:#34d399}.comment-msg.bad{color:#fb7185}
+.comment-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.comment-badge{margin-left:8px;padding:3px 8px;border-radius:99px;border:1px solid #f472b666;background:#f472b61a;color:#f472b6;font:700 9px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;vertical-align:middle}
+.comment-del{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 11px;border-radius:9px;border:1px solid rgba(251,113,133,.4);background:rgba(251,113,133,.08);color:#fb7185;font-weight:700;font-size:11px;font-family:inherit;cursor:pointer;transition:.2s}
+.comment-del:hover{background:rgba(251,113,133,.18);border-color:#fb7185}.comment-del:disabled{opacity:.5;cursor:wait}
+.comment-empty{text-align:center;color:#56666f;font-size:12px;padding:14px}.comment-empty a{color:var(--a)}
+.comments-list:empty:after{content:none}
+#commentBtn:disabled{opacity:.6;cursor:wait}

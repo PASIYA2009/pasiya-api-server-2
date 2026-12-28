@@ -1,0 +1,61 @@
+{
+  "outputDirectory": "public",
+  "functions": {
+    "api/index.js": {
+      "maxDuration": 60
+    }
+  },
+  "redirects": [
+    {
+      "source": "/pastpapers/:path*",
+      "destination": "https://pastpaper-pro.vercel.app/:path*",
+      "permanent": false
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/apisite/index.html"
+    },
+    {
+      "source": "/login",
+      "destination": "/apisite/login.html"
+    },
+    {
+      "source": "/register",
+      "destination": "/apisite/register.html"
+    },
+    {
+      "source": "/qr",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/ai",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/bot",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/music-admin",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/api",
+      "destination": "/apisite/index.html"
+    },
+    {
+      "source": "/api/login",
+      "destination": "/apisite/login.html"
+    },
+    {
+      "source": "/api/register",
+      "destination": "/apisite/register.html"
+    },
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/index"
+    }
+  ]
+}

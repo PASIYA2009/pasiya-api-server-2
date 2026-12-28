@@ -1,4 +1,4 @@
-
+@import url("/_pasiya/premium.css");
 /* PASIYA shared shell v2 - ONE file used by every site (OFC, API, QR, AI, Past Papers, Bot).
    top bar + left menu drawer + music player + footer + animated background. */
 :root{--psb-h:60px}
@@ -473,44 +473,6 @@ body::before{background-image:linear-gradient(rgba(var(--a-rgb),.025) 1px,transp
 .psb-settings .ps-ico{width:20px;height:20px}
 @media(max-width:650px){.psb-settings{display:none!important}}
 
-/* PASIYA Premium Cyber Ecosystem — shared visual layer */
-:root{--px-bg:#070b18;--px-panel:rgba(13,21,42,.78);--px-line:rgba(119,155,255,.17);--px-cyan:#55e7ff;--px-violet:#9b83ff;--px-green:#55f0b0;--px-shadow:0 24px 70px rgba(0,0,0,.32)}
-html{scroll-behavior:smooth;scroll-padding-top:92px}body{background-color:var(--px-bg)}
-body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 12% 8%,rgba(50,112,255,.14),transparent 36%),radial-gradient(ellipse at 88% 22%,rgba(151,75,255,.12),transparent 32%),linear-gradient(rgba(100,150,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(100,150,255,.035) 1px,transparent 1px);background-size:auto,auto,42px 42px,42px 42px;mask-image:linear-gradient(to bottom,#000,transparent 90%)}
-/* Shared shell */
-.ps-topbar,.ps-header,.ps-nav,.ps-drawer,.ps-menu,.ps-player{backdrop-filter:blur(22px) saturate(145%)}
-.ps-topbar,.ps-header{border-color:var(--px-line)!important;box-shadow:0 12px 38px rgba(0,0,0,.2)}
-.ps-drawer,.ps-menu{border-color:var(--px-line)!important;box-shadow:var(--px-shadow)}
-.ps-links a,.ps-nav a,.ps-drawer a{transition:transform .28s cubic-bezier(.2,.8,.2,1),background .28s,border-color .28s,box-shadow .28s!important}
-.ps-links a:hover,.ps-nav a:hover,.ps-drawer a:hover{transform:translateX(5px);box-shadow:0 8px 24px rgba(70,145,255,.12)}
-/* Universal controls / panels on all local apps */
-button,.btn,.tab,.link-btn,[role=button]{transition:transform .24s cubic-bezier(.2,.8,.2,1),box-shadow .24s,border-color .24s,filter .24s!important}
-button:hover,.btn:hover,.tab:hover,.link-btn:hover,[role=button]:hover{filter:brightness(1.12);box-shadow:0 9px 28px rgba(72,150,255,.18)}
-button:active,.btn:active,.tab:active,.link-btn:active,[role=button]:active{transform:scale(.97)!important}
-button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--px-cyan)!important;outline-offset:3px}
-.card,.link-card,.skill,.comment-box,.about-card,.panel,.welcome,.composer,.controls,.preview-col{transition:transform .32s cubic-bezier(.2,.8,.2,1),border-color .32s,box-shadow .32s,background .32s}
-.card:hover,.panel:hover{border-color:rgba(85,231,255,.3)!important;box-shadow:0 18px 48px rgba(0,0,0,.25),0 0 28px rgba(65,140,255,.08)}
-input,textarea,select{transition:border-color .2s,box-shadow .2s,background .2s!important}
-/* OFC homepage */
-.container{max-width:900px!important}.profile{position:relative}.profile:after{content:"PASIYA / DIGITAL ECOSYSTEM";display:inline-flex;align-items:center;gap:8px;margin-top:24px;padding:8px 13px;border:1px solid rgba(85,231,255,.18);border-radius:999px;background:rgba(85,231,255,.045);color:#83cddd;font-size:9px;font-weight:800;letter-spacing:2px;box-shadow:0 0 30px rgba(85,231,255,.06)}
-.link-card{position:relative;overflow:hidden;isolation:isolate;min-height:86px!important;border-color:rgba(125,160,255,.18)!important;background:linear-gradient(135deg,rgba(17,29,58,.86),rgba(9,15,31,.88))!important;box-shadow:inset 0 1px rgba(255,255,255,.04),0 12px 30px rgba(0,0,0,.13)!important}
-.link-card:before{content:"";position:absolute;inset:0;z-index:-1;opacity:0;background:linear-gradient(110deg,transparent 15%,rgba(85,231,255,.12),transparent 70%);transform:translateX(-70%);transition:transform .65s,opacity .35s}
-.link-card:hover{transform:translateY(-7px) scale(1.012)!important;border-color:rgba(85,231,255,.48)!important;box-shadow:0 22px 45px rgba(0,0,0,.28),0 0 26px rgba(85,231,255,.1)!important}
-.link-card:hover:before{opacity:1;transform:translateX(70%)}.link-card .icon{box-shadow:0 0 22px rgba(85,231,255,.1)}
-.skill{border-color:rgba(125,160,255,.16)!important;background:linear-gradient(140deg,rgba(20,31,59,.7),rgba(10,16,33,.7))!important}.skill:hover{transform:translateY(-6px)!important;box-shadow:0 16px 35px rgba(0,0,0,.24),0 0 22px rgba(85,231,255,.1)!important}
-.about-card{border-color:rgba(85,231,255,.2)!important;background:linear-gradient(120deg,rgba(44,103,180,.14),rgba(108,75,190,.1))!important;box-shadow:var(--px-shadow)}
-/* Fake terminal: clearly a visual demo, no real shell execution */
-.ps-terminal{position:relative;margin:34px 0 10px;overflow:hidden;border:1px solid rgba(85,231,255,.24);border-radius:20px;background:linear-gradient(145deg,rgba(7,14,30,.97),rgba(11,19,39,.95));box-shadow:0 24px 70px rgba(0,0,0,.32),0 0 36px rgba(57,151,255,.08);text-align:left}
-.ps-terminal:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 25%,rgba(85,231,255,.035),transparent 72%)}
-.ps-terminal-head{display:flex;align-items:center;gap:8px;padding:14px 17px;border-bottom:1px solid rgba(130,170,255,.13);background:rgba(255,255,255,.025)}.ps-term-dots{display:flex;gap:6px}.ps-term-dots i{width:8px;height:8px;border-radius:50%;background:#ff6b7b}.ps-term-dots i:nth-child(2){background:#ffc45e}.ps-term-dots i:nth-child(3){background:#54e6a8}.ps-term-title{margin-left:5px;color:#8ca6c8;font:700 10px/1.2 ui-monospace,monospace;letter-spacing:1.3px}.ps-term-live{margin-left:auto;color:#61e8b0;font:700 9px ui-monospace,monospace}.ps-terminal-body{padding:18px 20px 20px;font:12px/1.9 ui-monospace,SFMono-Regular,Consolas,monospace;color:#b7c9e6}.ps-term-line{display:flex;flex-wrap:wrap;gap:8px}.ps-term-prompt{color:#5be8c0}.ps-term-command{color:#72dfff}.ps-term-output{padding-left:18px;color:#91a8ca}.ps-term-output strong{color:#b99cff}.ps-term-cursor{display:inline-block;width:7px;height:14px;margin-left:4px;vertical-align:-2px;background:#5be8c0;animation:psTermBlink .85s steps(2) infinite}.ps-term-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.ps-term-chip{padding:7px 10px!important;border:1px solid rgba(85,231,255,.18)!important;border-radius:9px!important;background:rgba(85,231,255,.055)!important;color:#8eeaff!important;font:700 10px ui-monospace,monospace!important;cursor:pointer}.ps-term-chip:hover{border-color:rgba(85,231,255,.5)!important;transform:translateY(-2px)!important}.ps-term-note{margin-top:12px;color:#607897;font:9px/1.5 Inter,sans-serif;letter-spacing:.3px}
-@keyframes psTermBlink{50%{opacity:0}}
-/* Robust reveal: content stays visible if scripts/observers fail */
-.reveal{opacity:1!important;transform:none!important}.ps-reveal-ready .reveal{opacity:0!important;transform:translateY(24px)!important;transition:opacity .72s ease,transform .72s cubic-bezier(.2,.8,.2,1)!important}.ps-reveal-ready .reveal.visible{opacity:1!important;transform:translateY(0)!important}
-/* App-specific layouts */
-.wrap{max-width:1120px!important}.hero,.welcome{position:relative}.hero h1,.wrap>div>h1{letter-spacing:-.04em}.card{border-radius:20px!important}.layout{gap:20px!important}
-@media(max-width:650px){.ps-terminal-body{padding:15px;font-size:11px}.ps-terminal{margin-top:26px}.link-card:hover,.skill:hover{transform:translateY(-3px)!important}.container{padding-bottom:55px!important}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.ps-reveal-ready .reveal{opacity:1!important;transform:none!important}}
-
 /* ============================================================================
    PASIYA UI v6 (shared: identical block in both repos)
    - one pro font (Plus Jakarta Sans), music player card, menu buttons as cards, sign-in button
@@ -638,3 +600,60 @@ html{background:#070a14} /* no white flash while a page opens (login etc.) */
 .ps-footer .ps-info>*{padding:0!important}
 .ps-footer{display:block!important;overflow:visible!important;height:auto!important}
 .ps-footer>*{position:relative;transform:none}
+
+/* ===== PASIYA v5 visual update (shared on every site) ===== */
+/* Buttons: only the LETTERS follow the theme (white on dark accents, near-black on light ones, set by shell.js -> --on-a). Colour change fades smoothly. */
+.ps-btn.main,.btn.primary,.btn.main,.btn.sm,.pl-ctl button.pl-main,.ps-signin,.tab.active,.mode.active,.seg button.active,#send,#commentBtn,button[type=submit],.ps-admin-btn.fill{color:var(--on-a,#fff)!important;-webkit-text-fill-color:var(--on-a,#fff);transition:color .35s ease,background .35s ease,transform .24s,box-shadow .24s,filter .24s!important}
+.ps-btn.main *,.btn.primary *,.btn.main *,.btn.sm *,.pl-ctl button.pl-main *,.ps-signin *,.tab.active *,.mode.active *,.seg button.active *,#send *,#commentBtn *,button[type=submit] *{color:inherit!important;-webkit-text-fill-color:inherit;fill:currentColor}
+.ps-btn.main,.btn.main,.btn.primary,#send,#commentBtn{font-weight:800}
+/* every other (secondary) button keeps white letters on the dark glass */
+.ps-btn:not(.main):not(.out):not(.danger),.btn:not(.primary):not(.main):not(.sm){color:#fff}
+
+/* PASIYA AI shortcut: glowing gradient orb with a rotating ring and sparkle icon */
+html .ps-ai-fab{width:60px;height:60px;border-radius:50%;border:0;color:var(--on-a,#fff);
+  background:radial-gradient(circle at 30% 22%,rgba(255,255,255,.55),rgba(255,255,255,0) 42%),linear-gradient(145deg,var(--a),var(--b));
+  box-shadow:0 10px 28px rgba(var(--a-rgb),.45),0 0 0 1px rgba(255,255,255,.18) inset,0 0 34px rgba(var(--a-rgb),.35);
+  animation:psAiBob 4.2s ease-in-out infinite;overflow:visible}
+html .ps-ai-fab:hover,html .ps-ai-fab.on{transform:translateY(-4px) scale(1.06);border:0;box-shadow:0 14px 34px rgba(var(--a-rgb),.55),0 0 0 1px rgba(255,255,255,.28) inset,0 0 46px rgba(var(--a-rgb),.55)}
+html .ps-ai-fab::before{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid rgba(var(--a-rgb),.7);pointer-events:none;animation:psAiPulse 2.6s ease-out infinite}
+html .ps-ai-fab-core{width:100%;height:100%;border-radius:50%;background:none;color:inherit;display:grid;place-items:center}
+html .ps-ai-fab-core .ps-ai-spark{width:32px;height:32px;fill:currentColor;filter:drop-shadow(0 2px 6px rgba(0,0,0,.28))}
+html .ps-ai-spark .s1{transform-origin:14px 13.7px;animation:psAiTwinkle 3s ease-in-out infinite}
+html .ps-ai-spark .s2{transform-origin:25.5px 8px;animation:psAiTwinkle 3s ease-in-out .8s infinite}
+html .ps-ai-spark .s3{transform-origin:24.5px 23px;animation:psAiTwinkle 3s ease-in-out 1.6s infinite}
+html .ps-ai-fab-orbit{position:absolute;inset:-6px;border:0;border-radius:50%;padding:2px;box-sizing:border-box;pointer-events:none;
+  background:conic-gradient(from 0deg,rgba(var(--a-rgb),0) 0 55%,rgba(var(--a-rgb),.95) 85%,#fff 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;
+  animation:psAiSpin 3.2s linear infinite}
+html .ps-ai-fab small{right:-5px;bottom:-4px;background:#fff;color:#0b1020;border:2px solid rgba(var(--a-rgb),.9);box-shadow:0 3px 10px rgba(0,0,0,.3)}
+@keyframes psAiSpin{to{transform:rotate(360deg)}}
+@keyframes psAiPulse{0%{transform:scale(1);opacity:.55}100%{transform:scale(1.6);opacity:0}}
+@keyframes psAiBob{0%,100%{translate:0 0}50%{translate:0 -4px}}
+@keyframes psAiTwinkle{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.82);opacity:.78}}
+@media(max-width:650px){html .ps-ai-fab{width:52px;height:52px;border-radius:50%}html .ps-ai-fab-core .ps-ai-spark{width:27px;height:27px}}
+@media(prefers-reduced-motion:reduce){html .ps-ai-fab,html .ps-ai-fab::before,html .ps-ai-fab-orbit,html .ps-ai-spark path{animation:none!important}}
+
+/* animation settings (Settings panel) + "calm" mode = page animations OFF */
+.ps-anim-set{display:grid;gap:8px;margin:2px 0 4px}
+.ps-anim-row{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:42px;padding:0 12px;border-radius:12px;border:1px solid rgba(var(--a-rgb),.25);background:rgba(255,255,255,.04);color:#eaf0ff;font:700 12px var(--ps-font,inherit);cursor:pointer;text-align:left}
+.ps-anim-row .ps-xm-sw{width:42px;height:24px;border-radius:99px;background:rgba(255,255,255,.18);position:relative;flex:none;transition:background .2s}
+.ps-anim-row .ps-xm-sw:after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s}
+.ps-anim-row[aria-checked="true"] .ps-xm-sw{background:var(--a)}.ps-anim-row[aria-checked="true"] .ps-xm-sw:after{transform:translateX(18px)}
+.ps-anim-speed small{display:block;color:var(--s-muted,#8b97b3);font-size:11px;margin:2px 2px 6px}
+.ps-anim-speed>div{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.ps-anim-speed button{min-height:36px;border-radius:10px;border:1px solid rgba(var(--a-rgb),.25);background:rgba(255,255,255,.04);color:#eaf0ff;font:700 12px var(--ps-font,inherit);cursor:pointer;transition:color .3s,background .3s}
+.ps-anim-speed button.on{background:var(--a);border-color:transparent;color:var(--on-a,#fff)}
+html.ps-calm *,html.ps-calm *::before,html.ps-calm *::after{animation-duration:.001s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.001s!important;scroll-behavior:auto!important}
+html.ps-calm .ps-anim:not(.in){opacity:1!important}
+
+/* PASIYA AI = full screen app: no top bar, bottom dock, footer or floating buttons (they come back on the other pages) */
+html[data-ps-role=ai] .psb,html[data-ps-role=ai] .ps-mobile-dock,html[data-ps-role=ai] .ps-footer,html[data-ps-role=ai] #ps-footer,html[data-ps-role=ai] #nxCenter,html[data-ps-role=ai] .ps-to-top,html[data-ps-role=ai] .to-top,html[data-ps-role=ai] .nx-prog{display:none!important}
+html[data-ps-role=ai] body.ps-hasbar,html[data-ps-role=ai] body{padding-top:0!important;padding-bottom:0!important}
+
+/* PASIYA AI: no bars any more, so the chat uses the whole screen and the typing bar sits at the very bottom (phone + PC) */
+html[data-ps-role=ai]{--psb-h:0px}
+html[data-ps-role=ai] .layout,html[data-ps-role=ai] .layout .app,html[data-ps-role=ai] .app{height:100dvh!important;max-height:100dvh}
+html[data-ps-role=ai] .layout .app,html[data-ps-role=ai] .app{padding-bottom:calc(10px + env(safe-area-inset-bottom))!important}
+html[data-ps-role=ai] .side{margin-bottom:0!important;top:0!important;padding-top:env(safe-area-inset-top)}
+html[data-ps-role=ai] .side-back{top:0!important}
+html[data-ps-role=ai] .topline{padding-top:env(safe-area-inset-top)}

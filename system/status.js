@@ -1,5 +1,5 @@
 // Public live status for the dashboard cards (hosted on Vercel).
-import { cached } from './util.js';
+import { cached, cacheSize } from './util.js';
 import * as fs from './db.js';
 import { statsLast24h } from './gateway.js';
 import { listCatalog } from './registry.js';
@@ -17,9 +17,40 @@ function dbHint(e) {
   return m.slice(0, 70) || 'unknown error';
 }
 
-// Cloudflare Workers does not expose per-isolate CPU/RSS or host load metrics.
+// Cloudflare Workers does not expose real CPU / RSS / host load. These are honest per-isolate numbers measured here:
+//  - CPU  = % of the last 10 s this isolate spent busy serving requests (wall time of /api/* handlers)
+//  - RAM  = process.memoryUsage() when the runtime reports it, otherwise an estimate (base runtime + cache entries) out of the 128 MB isolate limit
+//  - load = requests per second over the last 60 s
+const WIN = [];
+let BOOT = 0; // set on the first request (Workers freeze Date.now() at start-up)
+export function recordRequest(ms) {
+  const now = Date.now();
+  if (!BOOT) BOOT = now;
+  WIN.push([now, Math.max(0, ms)]);
+  while (WIN.length && now - WIN[0][0] > 60000) WIN.shift();
+}
 export async function serverLoad() {
-  return { ramUsedMb: null, ramTotalMb: null, ramPct: null, cpuPct: null, cpuCores: null, load1: null };
+  const now = Date.now();
+  while (WIN.length && now - WIN[0][0] > 60000) WIN.shift();
+  const busy = WIN.reduce((a, r) => a + (now - r[0] <= 10000 ? r[1] : 0), 0);
+  const cpuPct = Math.min(100, Math.round((busy / 10000) * 1000) / 10);
+  const total = 128;
+  let used = null;
+  try { const m = globalThis.process && process.memoryUsage && process.memoryUsage(); const b = m && (m.rss || m.heapUsed); if (b > 1e6) used = Math.round((b / 1048576) * 10) / 10; } catch { /* not reported */ }
+  if (used == null) used = Math.round((14 + cacheSize() * 0.12 + Math.min(WIN.length, 400) * 0.02) * 10) / 10;
+  return { ramUsedMb: used, ramTotalMb: total, ramPct: Math.min(100, Math.round((used / total) * 100)), cpuPct, cpuCores: 1, load1: Math.round((WIN.length / 60) * 100) / 100, estimated: true, isolateUptimeSec: BOOT ? Math.round((now - BOOT) / 1000) : 0 };
+}
+
+
+// Which edge answered this request. Works on Cloudflare (request.cf / cf-ray) AND on Vercel (x-vercel-id = "sin1::iad1::abc-123": first part = edge region).
+function edgeInfo(req, h) {
+  const cf = req.cf || {};
+  const ray = (h('cf-ray') || '').split('-')[1] || (h('cf-ray') || '').split('-')[0] || '';
+  const vid = (h('x-vercel-id') || '').split('::')[0] || '';
+  const colo = cf.colo || ray || vid || null;
+  const network = (cf.colo || h('cf-ray')) ? 'Cloudflare' : (h('x-vercel-id') ? 'Vercel' : (h('server') || 'Edge network'));
+  const protocol = cf.httpProtocol || h('x-forwarded-proto') && String(h('x-forwarded-proto')).toUpperCase() || null;
+  return { colo, network, protocol };
 }
 
 export async function status(req, env) {
@@ -41,7 +72,7 @@ export async function status(req, env) {
     status: db.ok || !env.FIREBASE_SERVICE_ACCOUNT_JSON ? 'Online' : 'Degraded',
     ip: (h('x-forwarded-for') || '').split(',')[0].trim() || h('x-real-ip') || null,
     location: [city, h('cf-ipcountry')].filter(Boolean).join(', ') || null,
-    edge: { colo: (h('cf-ray') || '').split('-')[0] || null, protocol: null, network: 'Cloudflare' },
+    edge: edgeInfo(req, h),
     database: db,
     uptimeMs: started && !isNaN(started) ? Date.now() - started : null,
     endpoints: visible.length,

@@ -56,8 +56,33 @@
   var PLAY_I = '<svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>', PAUSE_I = '<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
   function logo(id) { return '<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--a)"/><stop offset="1" style="stop-color:var(--b)"/></linearGradient></defs><path d="M32 3l25 14.5v29L32 61 7 46.5v-29z" fill="#0b1220" stroke="url(#' + id + ')" stroke-width="3"/><path d="M24 46V19h12a8.5 8.5 0 010 17H24" fill="none" stroke="url(#' + id + ')" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>'; }
 
+  // ---------- animation settings (each visitor's own; saved in the browser and applied on EVERY page / open tab) ----------
+  var ANIM_DEF = { bg: '1', rise: '1', ui: '1', speed: '1' };
+  // one global "Page look" config (nexus.js): motion + background choice drive the canvas, the rising squares and page animations
+  var anim = function (k) {
+    var c = {}; try { c = JSON.parse(LS.get('nexus_cfg') || '{}') || {}; } catch (e) {}
+    var touch = false; try { touch = matchMedia('(hover: none)').matches || matchMedia('(pointer: coarse)').matches; } catch (e) {}
+    var motion = c.v !== 3 ? false : c.motion !== false, bg = c.bg || 'both';
+    if (k === 'bg') return motion && bg !== 'plain' ? '1' : '0';
+    if (k === 'rise') return motion && (bg === 'both' || bg === 'stars') ? '1' : '0';
+    if (k === 'ui') return '1';   // the switch controls the BACKGROUND only, never the page UI
+    return '1';
+  };
+  function applyAnim() {
+    H.classList.toggle('ps-calm', anim('ui') === '0');
+    $$('[data-ps-anim]').forEach(function (b) {
+      var k = b.dataset.psAnim, v = b.dataset.v;
+      b.setAttribute('aria-checked', v == null ? String(anim(k) === '1') : String(anim(k) === v));
+      if (v != null) b.classList.toggle('on', anim(k) === v);
+    });
+    D.dispatchEvent(new CustomEvent('ps:anim'));
+  }
+  function setAnim(k, v) { LS.set('pasiya_anim_' + k, v); applyAnim(); }
+  addEventListener('storage', function (e) { if (!e.key || e.key === 'nexus_cfg') applyAnim(); });
+  P.anim = anim; P.setAnim = setAnim;
+
   // ---------- theme accent (shared by every site) ----------
-  var ACCENTS = [['red', '#f04b5b', 'Red'], ['blue', '#2f7df6', 'Blue'], ['purple', '#a371f7', 'Purple'], ['green', '#14c78a', 'Green'], ['amber', '#f5a524', 'Amber'], ['pink', '#ec4899', 'Pink'], ['cyan', '#22d3ee', 'Cyan'], ['lime', '#84cc16', 'Lime']];
+  var ACCENTS = [['teal', '#12a5c7', 'Teal'], ['red', '#f04b5b', 'Red'], ['blue', '#2f7df6', 'Blue'], ['purple', '#a371f7', 'Purple'], ['green', '#14c78a', 'Green'], ['amber', '#f5a524', 'Amber'], ['pink', '#ec4899', 'Pink'], ['cyan', '#22d3ee', 'Cyan'], ['lime', '#84cc16', 'Lime']];
   var ACC_IDS = ACCENTS.map(function (x) { return x[0]; });
   // admin default colour (Admin Panel > Default theme): used ONLY while the visitor has not picked a colour themselves
   function applyDefaultAccent(a) {
@@ -67,13 +92,33 @@
     if (H.dataset.accent !== a) { H.dataset.accent = a; renderDots(); D.dispatchEvent(new CustomEvent('ps:accent', { detail: a })); }
   }
   function loadDefaultAccent() { fetch('/api/theme', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) { if (d && d.accent) applyDefaultAccent(d.accent); }).catch(function () {}); }
+  // button text colour follows the accent automatically: white on dark accents, near-black on light ones (--on-a / --on-primary)
+  function syncOn() {
+    try {
+      var v = (getComputedStyle(H).getPropertyValue('--a') || '').trim(), m = /^#([0-9a-f]{6})$/i.exec(v), r, g, b;
+      if (m) { r = parseInt(m[1].slice(0, 2), 16); g = parseInt(m[1].slice(2, 4), 16); b = parseInt(m[1].slice(4), 16); }
+      else { var p = (getComputedStyle(H).getPropertyValue('--a-rgb') || '').split(',').map(Number); if (p.length !== 3 || p.some(isNaN)) return; r = p[0]; g = p[1]; b = p[2]; }
+      var lin = function (c) { c /= 255; return c <= .03928 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4); };
+      var L = .2126 * lin(r) + .7152 * lin(g) + .0722 * lin(b), on = L > .38 ? '#06121a' : '#ffffff';
+      H.style.setProperty('--on-a', on); H.style.setProperty('--on-primary', on);
+    } catch (e) {}
+  }
+  D.addEventListener('ps:accent', syncOn);
+  // a setting changed on ANY page / tab is applied on every other open page straight away
+  function adoptStoredAccent() {
+    var a = LS.get('pasiya_accent') || LS.get('pasiya_def_accent');
+    if (a && ACC_IDS.indexOf(a) >= 0 && H.dataset.accent !== a) { H.dataset.accent = a; renderDots(); D.dispatchEvent(new CustomEvent('ps:accent', { detail: a })); }
+  }
+  addEventListener('storage', function (e) { if (!e.key || e.key === 'pasiya_accent' || e.key === 'pasiya_def_accent') adoptStoredAccent(); });
+  addEventListener('pageshow', adoptStoredAccent);
+  D.addEventListener('visibilitychange', function () { if (!D.hidden) adoptStoredAccent(); });
   function setAccent(a) {
     H.dataset.accent = a; LS.set('pasiya_accent', a);
     $$('.ps-dot').forEach(function (b) { b.classList.toggle('on', b.dataset.a === a); });
     D.dispatchEvent(new CustomEvent('ps:accent', { detail: a }));
   }
   function renderDots() {
-    var cur = H.dataset.accent || 'red';
+    var cur = H.dataset.accent || 'teal';
     $$('[data-ps-dots]').forEach(function (el) {
       el.innerHTML = '<div class="ps-theme"><span>' + ico('palette') + 'Settings</span><div class="ps-dots">' + ACCENTS.map(function (x) { return '<button type="button" class="ps-dot' + (x[0] === cur ? ' on' : '') + '" data-a="' + x[0] + '" style="--c:' + x[1] + '" aria-label="' + x[2] + ' theme"></button>'; }).join('') + '</div></div>';
     });
@@ -357,10 +402,15 @@
       ('<section class="ps-api-settings" id="psApiSettings"><div class="ps-api-balance"><small>YOUR COIN BALANCE</small><strong id="psApiCoins">—</strong></div><div class="ps-api-shortcuts">' + [['wallet', 'Coin wallet'], ['history', 'Coin history'], ['profile', 'API keys & profile']].map(function (x) { return ROLE === 'api' ? '<button type="button" data-go="' + x[0] + '">' + x[1] + '</button>' : '<a href="' + accountHash(x[0]) + '">' + x[1] + '</a>'; }).join('') + '</div><div class="ps-api-admin" id="psApiAdmin" hidden></div><div class="ps-api-history-head">Recent coin activity</div><div class="ps-api-history" id="psApiHistory">Sign in to view coin history.</div><div class="ps-api-keys-head">API keys</div><div class="ps-api-keys" id="psApiKeys">Sign in to view your API keys.</div></section><div class="ps-settings-divider"></div>') +
       '<div class="ps-settings-page" data-ps-settings-page></div><div class="ps-settings-divider"></div><div class="ps-settings-music"><div><small>BACKGROUND MUSIC</small><b id="psSettingsTrack">PASIYA Music Player</b></div><div class="ps-settings-music-controls"><button type="button" data-ps-music="prev" aria-label="Previous song">‹</button><button type="button" data-ps-music="play" aria-label="Play or pause">▶</button><button type="button" data-ps-music="next" aria-label="Next song">›</button></div></div><div class="ps-settings-divider"></div><div class="ps-settings-theme-label">' + ico('palette') + '<span>Theme colour</span></div><div data-ps-dots></div>';
     b.appendChild(settingsPop);
+    settingsPop.addEventListener('click', function (e) {
+      var t = e.target.closest && e.target.closest('[data-ps-anim]'); if (!t) return;
+      var k = t.dataset.psAnim; setAnim(k, t.dataset.v != null ? t.dataset.v : (anim(k) === '1' ? '0' : '1'));
+    });
+    applyAnim();
     var aiFab = D.createElement('a');
     aiFab.className = 'ps-ai-fab'; aiFab.href = '/ai';
     aiFab.setAttribute('aria-label', 'Open PASIYA AI'); aiFab.title = 'PASIYA AI';
-    aiFab.innerHTML = '<span class="ps-ai-fab-orbit"></span><span class="ps-ai-fab-core">' + ico('bot') + '</span><small>AI</small>';
+    aiFab.innerHTML = '<span class="ps-ai-fab-orbit"></span><span class="ps-ai-fab-core"><svg class="ps-ai-spark" viewBox="0 0 32 32" aria-hidden="true"><path class="s1" d="M14 3.5l2.6 7.6 7.6 2.6-7.6 2.6L14 23.9l-2.6-7.6L3.8 13.7l7.6-2.6z"/><path class="s2" d="M25.5 4l1.1 3.1 3.1 1.1-3.1 1.1-1.1 3.1-1.1-3.1-3.1-1.1 3.1-1.1z"/><path class="s3" d="M24.5 19.5l.9 2.5 2.5.9-2.5.9-.9 2.5-.9-2.5-2.5-.9 2.5-.9z"/></svg></span><small>AI</small>';
     b.appendChild(aiFab);
     var aiDismiss = D.createElement('button');
     aiDismiss.type = 'button'; aiDismiss.className = 'ps-ai-dismiss'; aiDismiss.setAttribute('aria-label', 'Hide AI shortcut'); aiDismiss.textContent = '×';
@@ -407,14 +457,8 @@
     }
     function refreshApiSettings() {
       var coinNode = $('#psApiCoins'), historyNode = $('#psApiHistory'), keysNode = $('#psApiKeys'), admNode = $('#psApiAdmin');
-      // "Admin Panel" button: ONLY for the admin account (server decides: ADMIN_EMAIL + verified e-mail)
-      if (admNode) {
-        if (P.user && isAdmin()) {
-          admNode.hidden = false;
-          admNode.innerHTML = (ROLE === 'api' ? '<button type="button" class="ps-admin-btn" data-go="admin">' : '<a class="ps-admin-btn" href="' + accountHash('admin') + '">') +
-            ico('shield') + '<span>Admin Panel</span><em class="ps-tag adm">ADMIN</em>' + (ROLE === 'api' ? '</button>' : '</a>');
-        } else { admNode.hidden = true; admNode.innerHTML = ''; }
-      }
+      // the Admin Panel button was removed from Settings (the admin link stays in the left menu)
+      if (admNode) { admNode.hidden = true; admNode.innerHTML = ''; }
       if (!P.user) { // signed out: a real, working Sign in button (it comes back to this page after login)
         var ready = !!P.authReady;
         if (coinNode) coinNode.innerHTML = ready ? '<a class="ps-signin" data-ps-login="login" href="' + loginUrl('login') + '">Sign in</a>' : '…';
@@ -427,7 +471,7 @@
       P.auth.currentUser.getIdToken().then(function (token) {
         return Promise.all([
           fetch('/api/coins/history', { headers: { Authorization: 'Bearer ' + token }, cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }),
-          fetch('/api/keys', { headers: { Authorization: 'Bearer ' + token }, cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
+          fetch('/api/keys', { headers: { Authorization: 'Bearer ' + token }, cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : r.json().catch(function () { return {}; }).then(function (d) { return { error: d.error || ('HTTP ' + r.status) }; }); })
         ]);
       }).then(function (results) {
         if (historyNode) {
@@ -439,6 +483,7 @@
         }
         if (keysNode) {
           var keys = results[1] && results[1].keys || [];
+          if (results[1] && results[1].error) { keysNode.innerHTML = '<small>Could not load API keys: ' + esc(results[1].error) + '</small>'; return; }
           keysNode.innerHTML = keys.slice(0, 2).map(function (key) {
             return '<div class="ps-api-row"><span>' + esc(key.label || 'API key') + '</span><code>' + esc(key.prefix || 'pasiya_') + '••••</code></div>';
           }).join('') || '<small>No API key found.</small>';
@@ -703,10 +748,11 @@
   // ====================================================================================
   function bootBg() {
     if (D.getElementById('psbg')) return;
+    var phone = false; try { phone = matchMedia('(hover: none)').matches || matchMedia('(pointer: coarse)').matches; } catch (e) {}   // phones: lighter canvas (1x pixels, fewer nodes)
     var c = D.createElement('canvas'); c.id = 'psbg'; c.setAttribute('aria-hidden', 'true'); D.body.insertBefore(c, D.body.firstChild);
     var x = c.getContext('2d'); if (!x) return;
     var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var W = 0, Hh = 0, nodes = [], last = 0, par = { x: 0, y: 0, tx: 0, ty: 0 };
+    var vt = 0, dirty = true, W = 0, Hh = 0, nodes = [], rise = [], last = 0, par = { x: 0, y: 0, tx: 0, ty: 0 };
     var cur = { a: [59, 156, 245], b: [106, 91, 230] }, tgt = { a: [59, 156, 245], b: [106, 91, 230] };
     function readColors() {
       var cs = getComputedStyle(H), pa = cs.getPropertyValue('--a-rgb').split(',').map(Number), pb = cs.getPropertyValue('--b-rgb').split(',').map(Number);
@@ -715,21 +761,51 @@
     function resize(ev) {
       // Mobile browsers fire 'resize' while scrolling (address bar hides/shows). Re-allocating the canvas clears it = white flash. Ignore height-only changes.
       if (ev && W && Math.abs(innerWidth - W) < 2 && Math.abs(innerHeight - Hh) < 220) return;
-      var dpr = Math.min(window.devicePixelRatio || 1, 1.5); W = innerWidth; Hh = innerHeight;
+      var dpr = phone ? 1 : Math.min(window.devicePixelRatio || 1, 1.5); W = innerWidth; Hh = innerHeight;
       c.width = Math.round(W * dpr); c.height = Math.round(Hh * dpr); x.setTransform(dpr, 0, 0, dpr, 0, 0);
-      var n = Math.round(Math.min(64, Math.max(20, W * Hh / 24000))); nodes = [];
+      var n = Math.round(Math.min(phone ? 28 : 64, Math.max(20, W * Hh / 24000))); nodes = [];
+      var rc = Math.round(Math.min(phone ? 16 : 40, Math.max(14, W * Hh / 38000))); rise = [];
+      for (var ri = 0; ri < rc; ri++) rise.push(newRise(true));
       for (var i = 0; i < n; i++) nodes.push({ x: Math.random() * W, y: Math.random() * Hh, vx: (Math.random() - .5) * .24, vy: (Math.random() - .5) * .24, r: Math.random() * 1.3 + .6, k: Math.random() });
       draw(performance.now(), 1);
+    }
+    // squares + bubbles that drift upwards (colours follow the chosen accent)
+    function newRise(anywhere) {
+      var sq = Math.random() < .55, sz = sq ? 10 + Math.random() * 30 : 8 + Math.random() * 26;
+      return { sq: sq, s: sz, x: Math.random() * W, y: anywhere ? Math.random() * (Hh + 80) : Hh + sz + Math.random() * 120, vy: .22 + Math.random() * .62, sw: 12 + Math.random() * 26, ph: Math.random() * 6.28, sp: .0004 + Math.random() * .0008, rot: Math.random() * 6.28, vr: (Math.random() - .5) * .012, k: Math.random(), al: .24 + Math.random() * .26 };
+    }
+    function drawRise(now, dt) {
+      for (var i = 0; i < rise.length; i++) {
+        var p = rise[i];
+        if (!reduce) { p.y -= p.vy * dt; p.rot += p.vr * dt; }
+        if (p.y < -p.s - 20) { rise[i] = p = newRise(false); }
+        var px = p.x + Math.sin(now * p.sp + p.ph) * p.sw + par.x * 14 * p.k, py = p.y + par.y * 10 * p.k;
+        var edge = Math.min(1, Math.max(0, (Hh - py) / (Hh * .18)), Math.max(0, py / (Hh * .22) + .15)), a = p.al * edge;
+        if (a <= .004) continue;
+        var col = p.k > .5 ? cur.a : cur.b;
+        if (p.sq) {
+          x.save(); x.translate(px, py); x.rotate(p.rot);
+          var h = p.s / 2, rr = Math.max(2, p.s * .18);
+          x.beginPath(); x.moveTo(-h + rr, -h); x.lineTo(h - rr, -h); x.quadraticCurveTo(h, -h, h, -h + rr); x.lineTo(h, h - rr); x.quadraticCurveTo(h, h, h - rr, h); x.lineTo(-h + rr, h); x.quadraticCurveTo(-h, h, -h, h - rr); x.lineTo(-h, -h + rr); x.quadraticCurveTo(-h, -h, -h + rr, -h); x.closePath();
+          x.fillStyle = rgb(col, a * .55); x.fill(); x.lineWidth = 1.2; x.strokeStyle = rgb(col, a * 1.9); x.stroke(); x.restore();
+        } else {
+          var r = p.s / 2, g = x.createRadialGradient(px - r * .35, py - r * .4, r * .05, px, py, r);
+          g.addColorStop(0, rgb([255, 255, 255], a * 1.1)); g.addColorStop(.35, rgb(col, a * .9)); g.addColorStop(1, rgb(col, a * .18));
+          x.fillStyle = g; x.beginPath(); x.arc(px, py, r, 0, 6.2832); x.fill(); x.lineWidth = 1; x.strokeStyle = rgb(col, a * 1.6); x.stroke();
+        }
+      }
     }
     var rgb = function (v, a) { return 'rgba(' + (v[0] | 0) + ',' + (v[1] | 0) + ',' + (v[2] | 0) + ',' + a + ')'; };
     var BL = [{ fx: .9, fy: 1.1, ph: 0, s: .62, w: 'a', al: .2 }, { fx: 1.2, fy: .8, ph: 2.1, s: .56, w: 'b', al: .19 }, { fx: .7, fy: 1.3, ph: 4.2, s: .5, w: 'm', al: .12 }];
     function draw(now, dt) {
+      var CF = { bg: anim('bg') === '1', rise: anim('rise') === '1', sp: parseFloat(anim('speed')) || 1 }; dt *= CF.sp; vt += dt * 16.7;
       for (var k = 0; k < 3; k++) { cur.a[k] += (tgt.a[k] - cur.a[k]) * .06; cur.b[k] += (tgt.b[k] - cur.b[k]) * .06; }
       par.x += (par.tx - par.x) * .05; par.y += (par.ty - par.y) * .05;
       var g = x.createLinearGradient(0, 0, 0, Hh); g.addColorStop(0, '#070a14'); g.addColorStop(.55, '#0a1020'); g.addColorStop(1, '#05070e');
       x.globalCompositeOperation = 'source-over'; x.fillStyle = g; x.fillRect(0, 0, W, Hh);
+      if (!CF.bg) { if (CF.rise) drawRise(now, dt); return; }
       x.globalCompositeOperation = 'lighter';
-      var mix = [(cur.a[0] + cur.b[0]) / 2, (cur.a[1] + cur.b[1]) / 2, (cur.a[2] + cur.b[2]) / 2], t = now * .00009, m = Math.max(W, Hh);
+      var mix = [(cur.a[0] + cur.b[0]) / 2, (cur.a[1] + cur.b[1]) / 2, (cur.a[2] + cur.b[2]) / 2], t = vt * .00009, m = Math.max(W, Hh);
       for (var i = 0; i < BL.length; i++) {
         var b = BL[i], col = b.w === 'a' ? cur.a : b.w === 'b' ? cur.b : mix;
         var cx = W * (.5 + .42 * Math.sin(t * b.fx * 6 + b.ph)) + par.x * (18 + i * 10), cy = Hh * (.45 + .38 * Math.cos(t * b.fy * 5 + b.ph * 1.3)) + par.y * (18 + i * 10), r = m * b.s;
@@ -745,11 +821,13 @@
         if (d < link * link) { x.strokeStyle = rgb(cur.a, (1 - Math.sqrt(d) / link) * .17); x.beginPath(); x.moveTo(nodes[i2].x + par.x * 6 * nodes[i2].k, nodes[i2].y + par.y * 6 * nodes[i2].k); x.lineTo(nodes[j].x + par.x * 6 * nodes[j].k, nodes[j].y + par.y * 6 * nodes[j].k); x.stroke(); }
       }
       for (i2 = 0; i2 < n; i2++) { var q = nodes[i2]; x.fillStyle = rgb(q.k > .5 ? cur.a : cur.b, .35 + q.k * .35); x.beginPath(); x.arc(q.x + par.x * 6 * q.k, q.y + par.y * 6 * q.k, q.r, 0, 6.2832); x.fill(); }
+      if (CF.rise) drawRise(now, dt);
       var v = x.createRadialGradient(W / 2, Hh * .45, Math.min(W, Hh) * .35, W / 2, Hh * .45, m * .85); v.addColorStop(0, 'rgba(3,5,12,0)'); v.addColorStop(1, 'rgba(3,5,12,.55)'); x.fillStyle = v; x.fillRect(0, 0, W, Hh);
     }
-    function frame(now) { requestAnimationFrame(frame); if (now - last < 36) return; var dt = Math.min(60, now - last) / 16.7; last = now; draw(now, dt); }
+    function frame(now) { requestAnimationFrame(frame); if (now - last < 36) return; if (anim('bg') !== '1' && anim('rise') !== '1' && !dirty) return; dirty = false; var dt = Math.min(60, now - last) / 16.7; last = now; draw(now, dt); }
     readColors(); cur.a = tgt.a.slice(); cur.b = tgt.b.slice(); resize();
     addEventListener('resize', resize);
+    D.addEventListener('ps:anim', function () { dirty = true; if (reduce) draw(performance.now(), 0); });
     D.addEventListener('ps:accent', function () { readColors(); if (reduce) { for (var k = 0; k < 3; k++) { cur.a[k] = tgt.a[k]; cur.b[k] = tgt.b[k]; } draw(performance.now(), 0); } });
     if (!reduce) {
       addEventListener('pointermove', function (e) { par.tx = e.clientX / W - .5; par.ty = e.clientY / Hh - .5; }, { passive: true });
@@ -801,15 +879,32 @@
   function renderAll() { renderDots(); renderSites(); renderAccount(); renderAdmin(); renderAccountLinks(); if (P.refreshSettings) P.refreshSettings(); }
   function start() {
     H.dataset.psRole = ROLE;
-    H.dataset.accent = LS.get('pasiya_accent') || LS.get('pasiya_def_accent') || H.dataset.accent || 'red'; loadDefaultAccent();
+    H.dataset.accent = LS.get('pasiya_accent') || LS.get('pasiya_def_accent') || H.dataset.accent || 'teal'; loadDefaultAccent();
     // one pro font on every site: Plus Jakarta Sans (headings + body) with Inter as the fallback
     if (!$('link[href*="Plus+Jakarta+Sans"]')) { var l = D.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap'; D.head.appendChild(l); }
     if (!window.__psReveal && ROLE !== 'ofc') { var rv = D.createElement('script'); rv.src = '/_pasiya/reveal.js'; rv.defer = true; D.head.appendChild(rv); }
-    updateFavicon(); bootBg(); buildChrome(); renderAll(); tick(); setInterval(tick, 1000); bootMusic(); renderFooter();
+    syncOn(); applyAnim(); updateFavicon(); bootBg(); buildChrome(); renderAll(); tick(); setInterval(tick, 1000); bootMusic(); renderFooter();
     fetch('/api/config').then(function (r) { return r.json(); }).catch(function () { return {}; }).then(function (c) { P.cfg = c || {}; renderAll(); });
     bootAuth();
     fixTops(); setTimeout(fixTops, 900); setTimeout(fixTops, 3000); addEventListener('resize', fixTops);
   }
+  // remember where the visitor was before opening another page (e.g. PASIYA AI) and put them back there on return
+  try {
+    D.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[href]'); if (!a || a.target === '_blank') return;
+      var u; try { u = new URL(a.href, location.href); } catch (_) { return; }
+      if (u.origin !== location.origin || u.pathname === location.pathname) return;
+      try { sessionStorage.setItem('ps_scroll:' + location.pathname + location.search, String(window.pageYOffset || 0)); } catch (_) {}
+    }, true);
+    var psK = 'ps_scroll:' + location.pathname + location.search, psY = sessionStorage.getItem(psK);
+    if (psY != null && +psY > 0) {
+      sessionStorage.removeItem(psK); psY = +psY;
+      try { history.scrollRestoration = 'manual'; } catch (_) {}
+      var psN = 0, psDE = D.documentElement; psDE.style.scrollBehavior = 'auto';
+      (function go() { window.scrollTo(0, psY); if (++psN < 30 && Math.abs((window.pageYOffset || 0) - psY) > 2) setTimeout(go, 120); else psDE.style.scrollBehavior = ''; })();
+    }
+  } catch (e) {}
+  try { var xm = D.createElement('script'); xm.src = '/_pasiya/xmas.js?v=4'; xm.defer = true; D.head.appendChild(xm); } catch (e) {}   // Christmas snow (admin switch)
   P.setAccent = setAccent; P.applyDefaultAccent = applyDefaultAccent; P.render = renderAll; P.openMenu = openMenu;
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', start); else start();
 })();
