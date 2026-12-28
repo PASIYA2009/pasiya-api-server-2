@@ -115,26 +115,31 @@ async function y4dlDownload(p, format) {
 }
 
 // Backup: if Y4DL fails and APIFY_TOKEN is set, use Apify. Apify job ids are marked with "ap-".
-async function viaApify(p, env, format) {
+async function viaApify(p, env, format, started = Date.now()) {
   const run = format === 'mp3' ? apify.ytmp3 : apify.ytmp4;
-  try {
-    return await run({ ...p, job: String(p.job || '').replace(/^ap-/, '') }, env);
-  } catch (e) {
-    if (e.status !== 202) throw e;
-    const job = /&job=([A-Za-z0-9]+)/.exec(e.message)?.[1];
-    return { platform: 'youtube', status: 'processing', job: `ap-${job}`,
-      retry: { url: `/api/${format === 'mp3' ? 'ytmp3' : 'ytmp4'}`, job: `ap-${job}` }, via: 'apify' };
+  let job = String(p.job || '').replace(/^ap-/, '');
+  for (;;) {
+    try {
+      return await run({ ...p, job }, env);
+    } catch (e) {
+      if (e.status !== 202) throw e;
+      job = e.extra.job;
+      if (Date.now() - started > 27000) break; // one more 25s wait would pass the 60s host limit
+    }
   }
+  return { platform: 'youtube', status: 'processing', job: `ap-${job}`,
+      retry: { url: `/api/${format === 'mp3' ? 'ytmp3' : 'ytmp4'}`, job: `ap-${job}` }, via: 'apify' };
 }
 
 async function download(p, format, env = {}) {
   if (String(p.job || '').startsWith('ap-')) return viaApify(p, env, format);
+  const started = Date.now();
   try {
     return await y4dlDownload(p, format);
   } catch (e) {
     if (e.status === 400 || p.job || !env.APIFY_TOKEN) throw e;
     console.warn('Y4DL failed, using Apify:', e.message);
-    return viaApify(p, env, format);
+    return { ...await viaApify(p, env, format, started), y4dlError: e.message };
   }
 }
 

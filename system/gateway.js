@@ -162,11 +162,11 @@ export async function serve(req, env, def) {
     const p = await params(req, url);
     if (payer) { await takeCoins(env, who.u.uid, who.p.coins, def.cost); paid = def.cost; }
     const result = await def.run(p, env, req);
-    body = { creator: CREATOR, success: true, website: url.origin, query: p, result };
+    body = { creator: CREATOR, success: true, website: env.PUBLIC_SITE || 'https://pasiyaofc.vercel.app', query: p, result };
   } catch (e) {
     status = e instanceof HttpError ? e.status : 500;
     if (!(e instanceof HttpError)) console.error(def.path, e?.stack || e);
-    body = { creator: CREATOR, success: false, website: url.origin, error: e instanceof HttpError ? e.message : 'Internal error. Try again.', ...(e instanceof HttpError ? e.extra : null) };
+    body = { creator: CREATOR, success: false, website: env.PUBLIC_SITE || 'https://pasiyaofc.vercel.app', error: e instanceof HttpError ? e.message : 'Internal error. Try again.', ...(e instanceof HttpError ? e.extra : null) };
     if (paid > 0) { await refundCoins(env, who.u.uid, paid); paid = 0; } // the call failed -> give the coins back
   }
   const ms = Date.now() - t0;
