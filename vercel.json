@@ -1,7 +1,7 @@
 {
   "outputDirectory": "public",
   "functions": {
-    "api/ai-chat.js": {
+    "api/index.js": {
       "maxDuration": 60
     }
   },
@@ -14,36 +14,48 @@
   ],
   "rewrites": [
     {
+      "source": "/",
+      "destination": "/apisite/index.html"
+    },
+    {
+      "source": "/login",
+      "destination": "/apisite/login.html"
+    },
+    {
+      "source": "/register",
+      "destination": "/apisite/register.html"
+    },
+    {
       "source": "/qr",
-      "destination": "/qr/index.html"
+      "destination": "/api/index"
     },
     {
       "source": "/ai",
-      "destination": "/ai/index.html"
+      "destination": "/api/index"
     },
     {
       "source": "/bot",
-      "destination": "/bot/index.html"
+      "destination": "/api/index"
     },
     {
       "source": "/music-admin",
-      "destination": "/music-admin/index.html"
-    },
-    {
-      "source": "/hproxy/(.*)",
-      "destination": "/api/hproxy"
+      "destination": "/api/index"
     },
     {
       "source": "/api",
-      "destination": "https://pasiya-api-server-2.eshandinujaya86.workers.dev/api"
+      "destination": "/apisite/index.html"
     },
     {
-      "source": "/api/:path*",
-      "destination": "https://pasiya-api-server-2.eshandinujaya86.workers.dev/api/:path*"
+      "source": "/api/login",
+      "destination": "/apisite/login.html"
     },
     {
-      "source": "/apisite/:path*",
-      "destination": "https://pasiya-api-server-2.eshandinujaya86.workers.dev/apisite/:path*"
+      "source": "/api/register",
+      "destination": "/apisite/register.html"
+    },
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/index"
     }
   ]
 }
