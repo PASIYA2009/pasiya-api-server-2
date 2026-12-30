@@ -159,3 +159,18 @@ A slow download answers HTTP 202 with a job id: call again with the same paramet
 
 ### CineSubz download-link behavior
 CineSubz movie pages expose quality-specific links (for example WEB-DL 480p, 720p and 1080p) through `/zt-links/` interstitial pages. The API preserves each quality and its original link separately. These are download-page links, not guaranteed direct media URLs: CineSubz currently requires browser JavaScript on these interstitials, so server-side direct resolution may correctly return that a public direct file URL is unavailable.
+
+
+## Moviesublk scraper endpoints
+Moviesublk catalogue endpoints are registered under the `Moviesublk` dashboard category:
+- `GET /api/moviesublk/trending`
+- `GET /api/moviesublk/movies`
+- `GET /api/moviesublk/tvshows`
+- `GET /api/moviesublk/categories` and `/api/moviesublk/genres`
+- `GET /api/moviesublk/category?slug=movie-collection`
+- `GET /api/moviesublk/search?query=...`
+- `GET /api/moviesublk/detail?slug=...`
+- `GET /api/moviesublk/tvshow-info?slug=...`
+- `GET /api/moviesublk/episode-info?slug=...`
+
+These endpoints return publicly visible catalogue and page metadata. They do not resolve third-party file hosts or provide unauthorized direct media download URLs.
