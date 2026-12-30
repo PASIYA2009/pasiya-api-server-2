@@ -367,7 +367,6 @@ async function getDetail(urlOrSlug) {
   });
 }
 
-// Movie Direct Download Links
 async function getMovieDirectLinks(urlOrSlug) {
   const detail = await getDetail(urlOrSlug);
   if (!detail.ok) return detail;
@@ -392,7 +391,6 @@ async function getMovieDirectLinks(urlOrSlug) {
   });
 }
 
-// TV Show Direct Download Links (grouped by episode)
 async function getTvShowDirectLinks(urlOrSlug) {
   const detail = await getDetail(urlOrSlug);
   if (!detail.ok) return detail;
@@ -445,7 +443,7 @@ function requireTarget(p) {
 const endpoints = [
   {
     path: '/api/moviesublk/latest',
-    category: 'moviesublk',
+    category: 'movie',
     name: 'MovieSubLK Latest',
     cost: 1,
     desc: 'Get latest updates from MovieSubLK.',
@@ -454,7 +452,7 @@ const endpoints = [
   },
   {
     path: '/api/moviesublk/movies',
-    category: 'moviesublk',
+    category: 'movie',
     name: 'MovieSubLK Movies',
     cost: 1,
     desc: 'Get movies collection from MovieSubLK.',
@@ -463,7 +461,7 @@ const endpoints = [
   },
   {
     path: '/api/moviesublk/series',
-    category: 'moviesublk',
+    category: 'movie',
     name: 'MovieSubLK TV Series',
     cost: 1,
     desc: 'Get TV series collection from MovieSubLK.',
@@ -472,7 +470,7 @@ const endpoints = [
   },
   {
     path: '/api/moviesublk/search',
-    category: 'moviesublk',
+    category: 'movie',
     name: 'MovieSubLK Search',
     cost: 1,
     desc: 'Search movies and TV shows on MovieSubLK.',
@@ -481,7 +479,7 @@ const endpoints = [
   },
   {
     path: '/api/moviesublk/detail',
-    category: 'moviesublk',
+    category: 'movie',
     name: 'MovieSubLK Detail',
     cost: 1,
     desc: 'Get full post details and grouped download links.',
@@ -490,7 +488,7 @@ const endpoints = [
   },
   {
     path: '/api/moviesublk/movie-direct',
-    category: 'moviesublk',
+    category: 'movie',
     name: 'MovieSubLK Movie Direct Links',
     cost: 1,
     desc: 'Get direct download links for a movie post.',
@@ -499,7 +497,7 @@ const endpoints = [
   },
   {
     path: '/api/moviesublk/tv-direct',
-    category: 'moviesublk',
+    category: 'movie',
     name: 'MovieSubLK TV Show Direct Links',
     cost: 1,
     desc: 'Get direct download links grouped by episode for a TV show post.',
