@@ -24,7 +24,6 @@ import hd from '../scrapers/hd.js';
 import newTools from '../scrapers/new_tools.js';
 import aiExtra from '../scrapers/ai_extra.js';
 import apify from '../scrapers/apify.js';
-import sinhalasub from '../scrapers/sinhalasub.js';
 import cinesubz from '../scrapers/cinesubz.js';
 import y4dl from '../scrapers/y4dl.js';
 import moreSites from '../scrapers/more_sites.js';
@@ -32,7 +31,6 @@ import waReact from '../scrapers/wa_react.js';
 import cartoons from '../scrapers/cartoons.js';
 import nic from '../scrapers/nic.js';
 import pornhub from '../scrapers/pornhub.js';
-import moviesublk from '../scrapers/moviesublk.js';
 
 // Forwards to the separate Node/yt-dlp service. The shared secret never leaves the server.
 export const forward = (upstreamPath) => async (p, env) => {
@@ -47,7 +45,7 @@ export const forward = (upstreamPath) => async (p, env) => {
 };
 
 // Order here = order of the categories in the dashboard.
-const ALL = [moviesublk, ai, aiExtra, news, newsfeeds, search, weather, utility, extras, tv, youtube, facebook, tiktok, instagram, download, mediafire, gdrive, catbox, moreDl, hd, newTools, apify, sinhalasub, cinesubz, y4dl, moreSites, waReact, cartoons, nic, pornhub].flat();
+const ALL = [ai, aiExtra, news, newsfeeds, search, weather, utility, extras, tv, youtube, facebook, tiktok, instagram, download, mediafire, gdrive, catbox, moreDl, hd, newTools, apify, cinesubz, y4dl, moreSites, waReact, cartoons, nic, pornhub].flat();
 
 export const ENDPOINTS = new Map(ALL.map((e) => {
   if (!e.remote) return [e.path, e];

@@ -117,7 +117,6 @@ Tests: `node test/run.mjs` (offline, mocked sites, no install needed).
 - **New:** `/api/video/hd` (best-quality links + every quality, with the "send as Document, not as Status" WhatsApp tip), `/api/tools/qr`, `/api/tools/ip`.
 - **Mobile:** the menu is now a hamburger button (top right) that slides a drawer in from the right. Smaller logo + name in the bar.
 - **Music:** 5 background songs with Play/Pause, Next and Previous in the menu. Browsers only allow sound after the first tap or click, so autoplay starts on the first touch. Pausing is remembered on that device.
-- Not built on purpose: sinhalasub.lk (full movies / episodes = piracy), same rule as the other pirated sites below.
 
 ## v3.4: 14 more AI endpoints (ChatGPT, DeepSeek, Gemma, Kimi, GLM, MiniMax, Coder, BlackBox, Answer Engine, Quick Answers, NoteGPT, Sinhala Assistant, Flux image, Nano Banana). Model ids can be overridden with MODEL_* env vars.
 
@@ -156,16 +155,3 @@ Import the repo in Vercel: Framework = Other, no build command, Output Directory
 All YouTube download APIs use `scrapers/y4dl.js` (Y4DL, no key). Apify is not used for YouTube.
 A slow download answers with `status: "processing"`: call the `retry.url` again with the same `url` plus `job`, `node` and `quality` from that answer. Subtitles: `/api/yt/subtitle`.
 
-## Moviesublk scraper endpoints
-Moviesublk catalogue endpoints are registered under the `Moviesublk` dashboard category:
-- `GET /api/moviesublk/trending`
-- `GET /api/moviesublk/movies`
-- `GET /api/moviesublk/tvshows`
-- `GET /api/moviesublk/categories` and `/api/moviesublk/genres`
-- `GET /api/moviesublk/category?slug=movie-collection`
-- `GET /api/moviesublk/search?query=...`
-- `GET /api/moviesublk/detail?slug=...`
-- `GET /api/moviesublk/tvshow-info?slug=...`
-- `GET /api/moviesublk/episode-info?slug=...`
-
-These endpoints return publicly visible catalogue and page metadata. They do not resolve third-party file hosts or provide unauthorized direct media download URLs.

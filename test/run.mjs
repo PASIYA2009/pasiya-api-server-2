@@ -196,10 +196,10 @@ r = await call('/api/me/coins'); ok('live coin endpoint needs login', r.s === 40
 for (let i = 0; i < 12; i++) await call(`/api/ai/gemini?apikey=${KEY}&prompt=hi`, {}, user2);
 r = await call(`/api/ai/gemini?apikey=${KEY}&prompt=hi`, {}, user2); ok('out of coins -> 402', r.s === 402, r);
 
-r = await call('/api/status', { headers: { 'x-forwarded-for': '1.2.3.4', 'x-vercel-id': 'sin1::abc' } }); ok('status shape', r.b.status === 'Online' && r.b.database.ok && r.b.requests24h > 5 && r.b.endpoints === 146 && r.b.categories === 12, r.b);
-r = await call('/api/catalog'); ok('catalog lists the public APIs', r.b.apis.length === 146, r.b.apis.length);
-r = await call('/api/catalog', {}, { ...env, SCRAPER_URL: 'https://s' }); ok('catalog same w/ SCRAPER_URL', r.b.apis.length === 146, r.b.apis.length);
-r = await call('/api/catalog', {}, { ...env, APIFY_TOKEN: 'x', TAVILY_API_KEY: 'x' }); ok('social (Apify) + Tavily APIs appear only when their key is set', r.b.apis.length === 146 + 1 && r.b.apis.some((a) => a.path === '/api/social/tiktok/profile'), r.b.apis.length);
+r = await call('/api/status', { headers: { 'x-forwarded-for': '1.2.3.4', 'x-vercel-id': 'sin1::abc' } }); ok('status shape', r.b.status === 'Online' && r.b.database.ok && r.b.requests24h > 5 && r.b.endpoints === 143 && r.b.categories === 12, r.b);
+r = await call('/api/catalog'); ok('catalog lists the public APIs', r.b.apis.length === 143, r.b.apis.length);
+r = await call('/api/catalog', {}, { ...env, SCRAPER_URL: 'https://s' }); ok('catalog same w/ SCRAPER_URL', r.b.apis.length === 143, r.b.apis.length);
+r = await call('/api/catalog', {}, { ...env, APIFY_TOKEN: 'x', TAVILY_API_KEY: 'x' }); ok('social (Apify) + Tavily APIs appear only when their key is set', r.b.apis.length === 143 + 1 && r.b.apis.some((a) => a.path === '/api/social/tiktok/profile'), r.b.apis.length);
 r = await call('/api/load'); ok('load card returns per-isolate RAM + CPU numbers', r.s === 200 && typeof r.b.server.ramUsedMb === 'number' && typeof r.b.server.cpuPct === 'number', r.b);
 r = await call('/api/daily-claim', { method: 'POST', ...auth }, user2); ok('daily claim', r.s === 200, r);
 r = await call('/api/daily-claim', { method: 'POST', ...auth }, user2); ok('daily claim twice 409', r.s === 409, r);
@@ -238,7 +238,6 @@ r = await D('youtube', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'); ok('youtu
 r = await D('youtube', 'https://youtu.be/dQw4w9WgXcQ', '&type=audio'); ok('youtube download = y4dl (audio)', r.s === 200 && r.b.result.download.url === 'https://ytm/128', r);
 // (sign-in restriction test removed: the old YouTube player source is no longer used for downloads)
 r = await D('youtube', 'https://evil.example/watch?v=dQw4w9WgXcQ'); ok('download wrong host -> 400', r.s === 400, r);
-for (const dead of ['sinhalasub/search', 'sinhalasub/details', 'sinhalasub/direct']) { r = await call(`/api/scraper/${dead}?apikey=${KEY}&query=x`, {}, user3); ok(`legacy removed: ${dead} -> 404`, r.s === 404, r); }
 r = await call(`/api/cinesubz/search?q=Avatar&apikey=${KEY}`); ok('CineSubz search returns movie results', r.s === 200 && r.b.result.count === 2 && r.b.result.results[0].title === 'Avatar 2026', r);
 r = await call(`/api/cinesubz/details?url=${encodeURIComponent('https://cinesubz.net/avatar-2026/')}&apikey=${KEY}`); ok('CineSubz details returns metadata + link pages', r.s === 200 && r.b.result.result.title === 'Avatar 2026' && r.b.result.result.poster === 'https://img.test/poster.jpg' && r.b.result.result.downloadLinks.length === 2 && r.b.result.result.links.length === 2 && r.b.result.result.downloadLinkCount === 2, r);
 r = await call(`/api/cinesubz/download?url=${encodeURIComponent('https://cinesubz.net/links/avatar-720p/')}&apikey=${KEY}`); ok('CineSubz download lists public file links', r.s === 200 && r.b.result.result.isDirect === true && r.b.result.result.directDownload === 'https://files.example.test/avatar-720p.mkv' && r.b.result.result.downloadUrl === 'https://files.example.test/avatar-720p.mkv', r);
