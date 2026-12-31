@@ -153,13 +153,8 @@ Import the repo in Vercel: Framework = Other, no build command, Output Directory
 (FIREBASE_PROJECT_ID, FIREBASE_WEB_API_KEY, FIREBASE_SERVICE_ACCOUNT_JSON, ADMIN_EMAIL, GEMINI_API_KEY, ...). `api/index.js` is the single function for every /api/* request.
 
 ## YouTube downloads
-All YouTube download APIs use `scrapers/ytapify.js` (Apify actor `confidential_gnat/youtube-video-downloader`, paid per use). Set `APIFY_TOKEN` and redeploy.
-A slow download answers HTTP 202 with a job id: call again with the same parameters plus `&job=ID`. This replaces the older YouTube notes in this README.
-
-
-### CineSubz download-link behavior
-CineSubz movie pages expose quality-specific links (for example WEB-DL 480p, 720p and 1080p) through `/zt-links/` interstitial pages. The API preserves each quality and its original link separately. These are download-page links, not guaranteed direct media URLs: CineSubz currently requires browser JavaScript on these interstitials, so server-side direct resolution may correctly return that a public direct file URL is unavailable.
-
+All YouTube download APIs use `scrapers/y4dl.js` (Y4DL, no key). If `APIFY_TOKEN` is set, Apify is used only when Y4DL fails.
+A slow download answers with `status: "processing"`: call the `retry.url` again with the same `url` plus `job`, `node` and `quality` from that answer. Subtitles: `/api/yt/subtitle`.
 
 ## Moviesublk scraper endpoints
 Moviesublk catalogue endpoints are registered under the `Moviesublk` dashboard category:
