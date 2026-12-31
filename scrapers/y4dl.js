@@ -1,7 +1,6 @@
 // PASIYA API - YouTube Downloader using Y4DL (video, audio, subtitles)
 // Based on the Y4DL.com full scraper by @DanuZz | MovaNest Tm
 import { HttpError, fetchT, param } from '../system/util.js';
-import * as apify from './ytapify.js';
 
 const BASE = 'https://www.y4dl.com/wp-json/ytc/v1';
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36';
@@ -139,37 +138,8 @@ async function y4dlDownload(p, format) {
   };
 }
 
-// Backup: if Y4DL fails and APIFY_TOKEN is set, use Apify. Apify job ids are marked with "ap-".
-async function viaApify(p, env, format, started = Date.now()) {
-  const run = format === 'mp3' ? apify.ytmp3 : apify.ytmp4;
-  let job = String(p.job || '').replace(/^ap-/, '');
-  for (;;) {
-    try {
-      return await run({ ...p, job }, env);
-    } catch (e) {
-      if (e.status !== 202) throw e;
-      job = e.extra.job;
-      if (Date.now() - started > 27000) break; // one more 25s wait would pass the 60s host limit
-    }
-  }
-  return { platform: 'youtube', status: 'processing', job: `ap-${job}`,
-      retry: { url: `/api/${format === 'mp3' ? 'ytmp3' : 'ytmp4'}`, job: `ap-${job}` }, via: 'apify' };
-}
-
-async function download(p, format, env = {}) {
-  if (String(p.job || '').startsWith('ap-')) return viaApify(p, env, format);
-  const started = Date.now();
-  try {
-    return await y4dlDownload(p, format);
-  } catch (e) {
-    if (e.status === 400 || p.job || !env.APIFY_TOKEN) throw e;
-    console.warn('Y4DL failed, using Apify:', e.message);
-    return { ...await viaApify(p, env, format, started), y4dlError: e.message };
-  }
-}
-
-export const ytmp3 = (p, env) => download(p, 'mp3', env);
-export const ytmp4 = (p, env) => download(p, 'mp4', env);
+export const ytmp3 = (p) => y4dlDownload(p, 'mp3');
+export const ytmp4 = (p) => y4dlDownload(p, 'mp4');
 export async function ytQuality(p) {
   const id = getVideoId(p.url);
   const info = await y4dlInfo(id);
