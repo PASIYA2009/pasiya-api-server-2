@@ -25,8 +25,3 @@
 .api-card.sk{min-height:172px;border-radius:22px;border:1px solid var(--line);background:linear-gradient(100deg,color-mix(in srgb,var(--surface) 96%,transparent) 30%,color-mix(in srgb,var(--primary,#3b9cf5) 9%,var(--surface)) 50%,color-mix(in srgb,var(--surface) 96%,transparent) 70%);background-size:220% 100%;animation:fxSk 1.3s linear infinite}
 @keyframes fxSk{to{background-position:-220% 0}}
 @media (prefers-reduced-motion:reduce){.api-card.sk{animation:none}}
-
-/* == light theme (auto) == */
-@media (hover:hover){:where(:root[data-theme=light]) .api-grid>*:hover,:where(:root[data-theme=light]) .stats>*:hover{border-color:color-mix(in srgb,var(--primary,#3b9cf5) 55%,var(--line,#bdc9e4))}
-}
-:where(:root[data-theme=light]) .api-card.sk{border-radius:22px;border:1px solid var(--line);background:linear-gradient(100deg,color-mix(in srgb,var(--surface) 96%,transparent) 30%,color-mix(in srgb,var(--primary,#3b9cf5) 9%,var(--surface)) 50%,color-mix(in srgb,var(--surface) 96%,transparent) 70%);background-size:220% 100%}

@@ -35,7 +35,7 @@ export const ACCENTS = ['teal', 'blue', 'purple', 'green', 'amber', 'red', 'pink
 export async function getTheme(env) {
   let s = null;
   try { s = await fs.get(env, 'settings', 'theme'); } catch { /* use default */ }
-  return { accent: ACCENTS.includes(s?.accent) ? s.accent : 'teal', mode: s?.mode === 'light' ? 'light' : 'dark' };
+  return { accent: ACCENTS.includes(s?.accent) ? s.accent : 'teal' };
 }
 
 
@@ -211,18 +211,10 @@ export async function account(req, env, p, m) {
       return { message: 'Songs saved.', tracks };
     }
     if (p === '/api/admin/theme' && m === 'POST') {
-      const b = await body(req), upd = {};
-      if ('accent' in b) {
-        if (!ACCENTS.includes(b.accent)) throw new HttpError(400, `accent must be one of: ${ACCENTS.join(', ')}.`);
-        upd.accent = b.accent;
-      }
-      if ('mode' in b) {
-        if (b.mode !== 'dark' && b.mode !== 'light') throw new HttpError(400, 'mode must be dark or light.');
-        upd.mode = b.mode;
-      }
-      if (!Object.keys(upd).length) throw new HttpError(400, 'Nothing to save.');
-      await fs.commit(env, [{ merge: ['settings', 'theme', { ...upd, updatedAt: stamp(), updatedBy: c.u.email }] }]);
-      return { message: 'Default theme saved.', ...upd };
+      const b = await body(req);
+      if (!ACCENTS.includes(b.accent)) throw new HttpError(400, `accent must be one of: ${ACCENTS.join(', ')}.`);
+      await fs.commit(env, [{ merge: ['settings', 'theme', { accent: b.accent, updatedAt: stamp(), updatedBy: c.u.email }] }]);
+      return { message: 'Default theme saved.', accent: b.accent };
     }
     if (p === '/api/admin/features' && m === 'GET') {
       const fl = await getFlags(env);

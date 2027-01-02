@@ -82,7 +82,7 @@ Tests: `node test/run.mjs` (offline, mocked sites, no install needed).
 
 ## v4.3
 - **Redeploy no longer wipes your variables:** `wrangler.jsonc` now has `"keep_vars": true` and no placeholder values (a name listed in `vars` overrides the dashboard). Add keys in the dashboard as **Secret** type and they always survive.
-- **YouTube MP4 / MP3 / HD:** served by Y4DL only (see "YouTube downloads").
+- **YouTube MP4 / MP3 / HD:** when YouTube blocks the Cloudflare IP, the API now tries public Piped / Invidious mirrors, then your `COBALT_API_URL`, then an Apify downloader actor (needs `APIFY_TOKEN`, override with `YT_APIFY_ACTOR`) before giving up.
 - **Apify:** with `APIFY_TOKEN` set, Instagram (profile / posts / reels / hashtag), TikTok profile / comments, Facebook posts and X use Apify FIRST (free sources are the backup). Apify wait time raised from 22 s to 55 s.
 - Test: `node test/fallback.mjs`.
 
@@ -117,6 +117,7 @@ Tests: `node test/run.mjs` (offline, mocked sites, no install needed).
 - **New:** `/api/video/hd` (best-quality links + every quality, with the "send as Document, not as Status" WhatsApp tip), `/api/tools/qr`, `/api/tools/ip`.
 - **Mobile:** the menu is now a hamburger button (top right) that slides a drawer in from the right. Smaller logo + name in the bar.
 - **Music:** 5 background songs with Play/Pause, Next and Previous in the menu. Browsers only allow sound after the first tap or click, so autoplay starts on the first touch. Pausing is remembered on that device.
+- Not built on purpose: sinhalasub.lk (full movies / episodes = piracy), same rule as the other pirated sites below.
 
 ## v3.4: 14 more AI endpoints (ChatGPT, DeepSeek, Gemma, Kimi, GLM, MiniMax, Coder, BlackBox, Answer Engine, Quick Answers, NoteGPT, Sinhala Assistant, Flux image, Nano Banana). Model ids can be overridden with MODEL_* env vars.
 
@@ -152,6 +153,9 @@ Import the repo in Vercel: Framework = Other, no build command, Output Directory
 (FIREBASE_PROJECT_ID, FIREBASE_WEB_API_KEY, FIREBASE_SERVICE_ACCOUNT_JSON, ADMIN_EMAIL, GEMINI_API_KEY, ...). `api/index.js` is the single function for every /api/* request.
 
 ## YouTube downloads
-All YouTube download APIs use `scrapers/y4dl.js` (Y4DL, no key). Apify is not used for YouTube.
-A slow download answers with `status: "processing"`: call the `retry.url` again with the same `url` plus `job`, `node` and `quality` from that answer. Subtitles: `/api/yt/subtitle`.
+All YouTube download APIs use `scrapers/ytapify.js` (Apify actor `confidential_gnat/youtube-video-downloader`, paid per use). Set `APIFY_TOKEN` and redeploy.
+A slow download answers HTTP 202 with a job id: call again with the same parameters plus `&job=ID`. This replaces the older YouTube notes in this README.
 
+
+### CineSubz download-link behavior
+CineSubz movie pages expose quality-specific links (for example WEB-DL 480p, 720p and 1080p) through `/zt-links/` interstitial pages. The API preserves each quality and its original link separately. These are download-page links, not guaranteed direct media URLs: CineSubz currently requires browser JavaScript on these interstitials, so server-side direct resolution may correctly return that a public direct file URL is unavailable.

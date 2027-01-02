@@ -27,20 +27,3 @@
 @keyframes hxGlow{50%{opacity:.55;transform:scale(1.08)}}
 @media(max-width:560px){.hero-fx{margin-bottom:12px}}
 @media(prefers-reduced-motion:reduce){.hero-fx *{animation:none!important}.hero-fx .hx-ring{opacity:.15}}
-
-/* == light theme (auto) == */
-:where(:root[data-theme=light]) .hero-fx svg{stroke:none;fill:none}
-:where(:root[data-theme=light]) .hero-fx .hx-ring{fill:none;stroke:var(--a)}
-:where(:root[data-theme=light]) .hero-fx .hx-orbit{fill:none;stroke:rgba(var(--a-rgb),.22)}
-:where(:root[data-theme=light]) .hero-fx .hx-line{fill:none;stroke:rgba(var(--a-rgb),.55)}
-:where(:root[data-theme=light]) .hero-fx .hx-pkt{fill:var(--b)}
-:where(:root[data-theme=light]) .hero-fx .hx-disc{fill:var(--surface);stroke:rgba(var(--a-rgb),.6)}
-:where(:root[data-theme=light]) .hero-fx .hx-ico{stroke:var(--a);fill:none}
-:where(:root[data-theme=light]) .hero-fx .hx-lbl{fill:var(--muted)}
-:where(:root[data-theme=light]) .hero-fx .hx-api{fill:var(--a)}
-:where(:root[data-theme=light]) .hero-fx .hx-unit{fill:url(#hxUnit);stroke:rgba(var(--a-rgb),.55)}
-:where(:root[data-theme=light]) .hero-fx .hx-bar{fill:rgba(var(--a-rgb),.35)}
-:where(:root[data-theme=light]) .hero-fx .hx-led{fill:var(--good)}
-:where(:root[data-theme=light]) .hero-fx .hx-led.b{fill:var(--a)}
-:where(:root[data-theme=light]) .hero-fx .hx-led.c{fill:var(--warn)}
-:where(:root[data-theme=light]) .hero-fx .hx-scan{fill:url(#hxScan)}

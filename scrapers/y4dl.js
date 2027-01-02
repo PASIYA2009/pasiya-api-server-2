@@ -1,12 +1,10 @@
-// PASIYA API - YouTube Downloader using Y4DL (video, audio, subtitles)
-// Based on the Y4DL.com full scraper by @DanuZz | MovaNest Tm
+// PASIYA API - YouTube Downloader using Y4DL
 import { HttpError, fetchT, param } from '../system/util.js';
+import * as apify from './ytapify.js';
 
 const BASE = 'https://www.y4dl.com/wp-json/ytc/v1';
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36';
 const QUALITIES = [144, 240, 360, 480, 720, 1080];
-const SUB_FORMATS = ['srt', 'vtt', 'txt'];
-const WAIT_MS = 45000; // stay under the 60s host limit, then answer with a job id
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function getVideoId(input) {
@@ -50,26 +48,15 @@ function cleanFilename(name) {
   return String(name || 'youtube.mp4').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').trim().slice(0, 180);
 }
 
-function httpsUrl(raw) {
-  try {
-    const u = new URL(raw);
-    if (u.protocol === 'https:') return u;
-  } catch { /* handled below */ }
-  throw new HttpError(502, 'Y4DL did not return a valid download URL.');
-}
-
-const watchUrl = (id) => `https://www.youtube.com/watch?v=${id}`;
-const mb = (bytes) => (Number(bytes) > 0 ? `${(bytes / 1048576).toFixed(2)} MB` : null);
-
-// Y4DL picks the processing node per video, so "info" must be called before convert / subtitle.
-async function y4dlInfo(id) {
-  const d = await y4dlRequest('info', { url: watchUrl(id), l: 'en' });
-  if (d.too_long) throw new HttpError(400, 'This video is too long for Y4DL.');
-  return d;
-}
-
 function makeResult(data, id, format, quality) {
-  const parsed = httpsUrl(data.download_url);
+  const downloadUrl = data.download_url;
+  if (!downloadUrl) throw new HttpError(502, 'Y4DL did not return a download URL.');
+  let parsed;
+  try { parsed = new URL(downloadUrl); }
+  catch { throw new HttpError(502, 'Invalid Y4DL download URL.'); }
+  if (parsed.protocol !== 'https:' || !(parsed.hostname === 'yt4dl.net' || parsed.hostname.endsWith('.yt4dl.net'))) {
+    throw new HttpError(502, 'Unexpected Y4DL download host.');
+  }
   const filename = cleanFilename(data.filename || `youtube_${id}.${format}`);
   const size = Number(data.size) || 0;
   const exp = Number(parsed.searchParams.get('exp'));
@@ -78,107 +65,104 @@ function makeResult(data, id, format, quality) {
     download: {
       title: filename.replace(/\.[^.]+$/, ''), filename,
       type: format === 'mp3' ? 'audio' : 'video', ext: format,
-      quality: format === 'mp3' ? (quality ? `${quality}kbps` : 'MP3') : (quality ? `${quality}p` : null),
-      filesize: size || null, size: mb(size),
-      url: data.download_url, hasAudio: true,
-      expiresInSec: exp ? Math.max(0, exp - Math.floor(Date.now() / 1000)) : null
+      quality: format === 'mp3' ? 'MP3' : `${quality}p`,
+      filesize: size || null, size: size ? `${(size / 1048576).toFixed(2)} MB` : null,
+      url: downloadUrl, hasAudio: true,
+      expiresInSec: Number.isFinite(exp) ? Math.max(0, exp - Math.floor(Date.now() / 1000)) : null
     },
     thumbnail: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
     via: 'y4dl'
   };
 }
 
-// Highest available quality that is not above the wanted one (else the lowest there is).
-function pick(list, want) {
-  const all = list.map((f) => Number(f.quality)).filter(Boolean).sort((a, b) => b - a);
-  if (!all.length) return null;
-  return String(all.find((q) => q <= want) || all.at(-1));
-}
-
 async function y4dlDownload(p, format) {
-  const started = Date.now();
   const id = getVideoId(p.url);
-  const asked = parseInt(p.quality, 10) || 0; // "720" and "720p" both work
-  if (format === 'mp4' && p.quality && !QUALITIES.includes(asked)) {
+  const quality = format === 'mp3' ? String(p.quality || '320') : String(p.quality || '720');
+  if (format === 'mp4' && !QUALITIES.includes(Number(quality))) {
     throw new HttpError(400, `Supported qualities: ${QUALITIES.join(', ')}`);
   }
   let job = String(p.job || '').trim();
-  let node = String(p.node || '').trim();
-  let quality = asked ? String(asked) : null;
+  let node = Number(p.node || 1);
+  if (p.job && !/^[a-zA-Z0-9_-]{6,80}$/.test(job)) throw new HttpError(400, 'Invalid job ID.');
+  if (!Number.isInteger(node) || node < 1 || node > 20) throw new HttpError(400, 'Invalid node.');
 
-  if (job) {
-    if (!/^[\w-]{1,128}$/.test(job)) throw new HttpError(400, 'Invalid job ID.');
-    if (!/^[\w-]{1,32}$/.test(node)) throw new HttpError(400, 'node is required with job.');
-    if (/^\d+$/.test(node)) node = Number(node);
-  } else {
-    const info = await y4dlInfo(id);
-    node = info.node;
-    const formats = format === 'mp4' ? info.formats?.mp4 : info.formats?.audio?.filter((f) => f.format === 'mp3');
-    quality = pick(formats || [], asked || Infinity) || String(asked || (format === 'mp4' ? 720 : 128));
-    const converted = await y4dlRequest('convert', { url: watchUrl(id), format, quality, node });
-    node = converted.node ?? node;
-    if (converted.status === 'done' && converted.download_url) return makeResult(converted, id, format, quality);
+  if (!job) {
+    const converted = await y4dlRequest('convert', {
+      url: `https://www.youtube.com/watch?v=${id}`, format, quality, node
+    });
     job = String(converted.job_id || '');
-    if (!job) throw new HttpError(502, 'Y4DL did not return a job ID.');
+    node = Number(converted.node || node);
+    if (!/^[a-zA-Z0-9_-]{6,80}$/.test(job)) throw new HttpError(502, 'Y4DL did not return a valid job ID.');
   }
 
   let state;
-  do {
-    await sleep(2000);
+  for (let attempt = 0; attempt < 25; attempt++) {
     state = await y4dlRequest('job', { job, node });
-    if (state.status === 'done' && state.download_url) return makeResult(state, id, format, quality);
-    if (state.status === 'error' || state.status === 'failed') throw new HttpError(502, 'Y4DL conversion failed.');
-  } while (Date.now() - started < WAIT_MS);
-
+    if ((state.status === 'done' || state.status === 'completed') && state.download_url) {
+      return makeResult(state, id, format, quality);
+    }
+    if (state.status === 'error' || state.status === 'failed') {
+      throw new HttpError(502, state.error || 'Y4DL conversion failed.');
+    }
+    if (attempt < 24) await sleep(1500);
+  }
   return {
     platform: 'youtube', status: 'processing', job, node,
-    progress: Number(state.progress) || 0,
-    retry: { url: `/api/${format === 'mp3' ? 'ytmp3' : 'ytmp4'}`, job, node, quality },
+    progress: Number(state?.progress) || 0,
+    retry: { url: `/api/${format === 'mp3' ? 'ytmp3' : 'ytmp4'}`, job, node },
     via: 'y4dl'
   };
 }
 
-export const ytmp3 = (p) => y4dlDownload(p, 'mp3');
-export const ytmp4 = (p) => y4dlDownload(p, 'mp4');
+// Backup: if Y4DL fails and APIFY_TOKEN is set, use Apify. Apify job ids are marked with "ap-".
+async function viaApify(p, env, format, started = Date.now()) {
+  const run = format === 'mp3' ? apify.ytmp3 : apify.ytmp4;
+  let job = String(p.job || '').replace(/^ap-/, '');
+  for (;;) {
+    try {
+      return await run({ ...p, job }, env);
+    } catch (e) {
+      if (e.status !== 202) throw e;
+      job = e.extra.job;
+      if (Date.now() - started > 27000) break; // one more 25s wait would pass the 60s host limit
+    }
+  }
+  return { platform: 'youtube', status: 'processing', job: `ap-${job}`,
+      retry: { url: `/api/${format === 'mp3' ? 'ytmp3' : 'ytmp4'}`, job: `ap-${job}` }, via: 'apify' };
+}
+
+async function download(p, format, env = {}) {
+  if (String(p.job || '').startsWith('ap-')) return viaApify(p, env, format);
+  const started = Date.now();
+  try {
+    return await y4dlDownload(p, format);
+  } catch (e) {
+    if (e.status === 400 || p.job || !env.APIFY_TOKEN) throw e;
+    console.warn('Y4DL failed, using Apify:', e.message);
+    return { ...await viaApify(p, env, format, started), y4dlError: e.message };
+  }
+}
+
+export const ytmp3 = (p, env) => download(p, 'mp3', env);
+export const ytmp4 = (p, env) => download(p, 'mp4', env);
 export async function ytQuality(p) {
   const id = getVideoId(p.url);
-  const info = await y4dlInfo(id);
   return {
-    platform: 'youtube', id, title: info.title || null, channel: info.channel || null, duration: info.duration || null,
-    video: (info.formats?.mp4 || []).map((f) => ({ quality: `${f.quality}p`, format: 'mp4', size: mb(f.size) })),
-    audio: (info.formats?.audio || []).map((f) => ({ quality: String(f.quality), format: f.format, size: mb(f.size) })),
-    subtitles: { manual: info.subtitles?.manual || [], auto: info.subtitles?.auto || [], formats: info.sub_formats || SUB_FORMATS },
+    platform: 'youtube', id,
+    video: QUALITIES.map((q) => ({ quality: `${q}p`, format: 'mp4' })),
+    audio: [{ quality: 'MP3', format: 'mp3' }],
     via: 'y4dl'
   };
 }
-
-export async function ytSubtitle(p) {
-  const id = getVideoId(p.url);
-  const lang = String(p.lang || 'en');
-  const format = String(p.format || 'srt').toLowerCase();
-  if (!SUB_FORMATS.includes(format)) throw new HttpError(400, `Supported formats: ${SUB_FORMATS.join(', ')}`);
-  const info = await y4dlInfo(id);
-  const kind = ['manual', 'auto'].find((k) => (!p.kind || p.kind === k) && info.subtitles?.[k]?.some((s) => s.lang === lang));
-  if (!kind) throw new HttpError(404, 'No subtitles in that language. See /api/yt/quality for the list.');
-  const d = await y4dlRequest('subtitle', { url: watchUrl(id), lang, kind, format, node: info.node });
-  httpsUrl(d.download_url);
-  return {
-    platform: 'youtube', lang, kind,
-    download: { filename: cleanFilename(d.filename || `${id}.${format}`), type: 'subtitle', ext: format, filesize: Number(d.size) || null, url: d.download_url },
-    lines: d.lines ?? null, preview: d.preview || [], via: 'y4dl'
-  };
-}
-
 export const ytAny = (p, env) => p.type === 'audio' ? ytmp3(p, env) : ytmp4(p, env);
 
 const URL_PARAM = param('url', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'YouTube video URL');
 const QUALITY_PARAM = param('quality', '720', 'Video quality: 144, 240, 360, 480, 720, 1080', false);
 const JOB_PARAM = param('job', '', 'Resume an existing Y4DL job', false);
-const NODE_PARAM = param('node', '', 'Node from a "processing" answer (needed with job)', false);
+const NODE_PARAM = param('node', '1', 'Y4DL processing node', false);
 
 export default [
   { path: '/api/yt/quality', category: 'Social', name: 'YouTube Qualities', cost: 0, params: [URL_PARAM], run: ytQuality },
-  { path: '/api/yt/subtitle', category: 'Social', name: 'YouTube Subtitle Downloader', cost: 1, noProbe: true, params: [URL_PARAM, param('lang', 'en', 'Language code', false), param('format', 'srt', 'srt, vtt or txt', false), param('kind', '', 'manual or auto (empty = either)', false)], run: ytSubtitle },
   { path: '/api/ytmp3', category: 'Social', name: 'YouTube MP3 Downloader', cost: 2, noProbe: true, params: [URL_PARAM, JOB_PARAM, NODE_PARAM], run: ytmp3 },
   { path: '/api/ytmp4', category: 'Social', name: 'YouTube MP4 Downloader', cost: 2, noProbe: true, params: [URL_PARAM, QUALITY_PARAM, JOB_PARAM, NODE_PARAM], run: ytmp4 },
   {
